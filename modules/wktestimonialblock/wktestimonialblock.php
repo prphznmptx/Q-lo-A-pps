@@ -53,7 +53,6 @@ class WkTestimonialBlock extends Module
         $this->context->controller->addCSS(_PS_JS_DIR_.'/owl-carousel/assets/owl.theme.default.min.css');
         $this->context->controller->addJS(_PS_JS_DIR_.'/owl-carousel/owl.carousel.min.js');
 
-        $this->context->controller->addCSS($this->_path.'/views/css/WkTestimonialBlockFront.css');
         $this->context->controller->addJS($this->_path.'/views/js/WkTestimonialBlockFront.js');
 
         $HOTEL_TESIMONIAL_BLOCK_HEADING = Configuration::get(
@@ -65,17 +64,15 @@ class WkTestimonialBlock extends Module
             $this->context->language->id
         );
 
+        Media::addJsDef([
+            'HOTEL_TESIMONIAL_BLOCK_NAV_TYPE' => Configuration::get('HOTEL_TESIMONIAL_BLOCK_NAV_TYPE'),
+            'HOTEL_TESIMONIAL_BLOCK_AUTOPLAY' => (bool)Configuration::get('HOTEL_TESIMONIAL_BLOCK_AUTOPLAY'),
+            'SLIDER_NAV_TYPE_DOTS' => HotelHelper::SLIDER_NAV_TYPE_DOTS,
+            'SLIDER_NAV_TYPE_BUTTON' => HotelHelper::SLIDER_NAV_TYPE_BUTTON,
+        ]);
+
         $objTestimonialData = new WkHotelTestimonialData();
         $testimonialsData = $objTestimonialData->getTestimonialData(1);
-        foreach($testimonialsData as &$testimonials) {
-            $imgUrl = $this->context->link->getMediaLink(_MODULE_DIR_.$this->name.'/views/img/hotels_testimonials_img/'.$testimonials['id_testimonial_block'].'.jpg');
-            if ((bool)Tools::file_get_contents($imgUrl)) {
-                $testimonials['img_url'] = $imgUrl;
-            } else {
-                $testimonials['img_url'] = $this->context->link->getMediaLink(_MODULE_DIR_.$this->name.'/views/img/default-user.jpg');
-            }
-        }
-
         $this->context->smarty->assign(
             array(
                 'HOTEL_TESIMONIAL_BLOCK_HEADING' => $HOTEL_TESIMONIAL_BLOCK_HEADING,

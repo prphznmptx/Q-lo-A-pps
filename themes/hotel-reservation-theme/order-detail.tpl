@@ -25,28 +25,15 @@
 
 {block name='order_detail'}
     {capture name=path}
-        <a href="{$link->getPageLink('my-account', true)|escape:'html':'UTF-8'}">
-            {l s='My account'}
-        </a>
-        <span class="navigation-pipe">
-            {$navigationPipe}
-        </span>
-        <a href="{$link->getPageLink('history', true)|escape:'html':'UTF-8'}">
-            {l s='Bookings'}
-        </a>
-        <span class="navigation-pipe">
-            {$navigationPipe}
-        </span>
-        <span class="navigation_page">
-            {l s='Booking details'}
-        </span>
+        <li class="breadcrumb-item"><a href="{$link->getPageLink('my-account', true)|escape:'html':'UTF-8'}">{l s='My account'}</a></li>
+        <li class="breadcrumb-item"><a href="{$link->getPageLink('history', true)|escape:'html':'UTF-8'}">{l s='Order History'}</a></li>
+        <li class="breadcrumb-item"><span class="navigation_page">{l s='Booking details'}</span></li>
     {/capture}
 
-    {block name='order_detail_heading'}
-        <h1 class="page-heading bottom-indent">
-            {l s='Booking Details'}
-        </h1>
-    {/block}
+    <div class="container-md qlo-order-detail-page">
+        {block name='order_detail_heading'}
+            <h1 class="page-heading text-bolder h5 font-weight-bold mb-3">{l s='Order History'}</h1>
+        {/block}
 
 	{block name='errors'}
         {include file="$tpl_dir./errors.tpl"}
@@ -54,13 +41,8 @@
 
     {if isset($order) && $order}
         {block name='order_detail_subheading'}
-            <div class="row">
-                <div class="col-lg-12">
-                    <div class="well well-md well-order-date">
-                        {l s='Booking Reference ' sprintf=$order->getUniqReference()}<strong>{$order->getUniqReference()}</strong>{l s=' - placed on'}
-                        <span title="{dateFormat date=$order->date_add full=1}">{dateFormat date=$order->date_add}</span>
-                    </div>
-                </div>
+            <div class="alert alert-success well-order-date qlo-order-reference-bar">
+                {l s='Order Reference'} <strong>{$order->getUniqReference()}</strong> - {l s='Placed On'} <span title="{dateFormat date=$order->date_add full=1}">{dateFormat date=$order->date_add}</span>
             </div>
         {/block}
 
@@ -69,7 +51,7 @@
         {/block}
 
         <div class="row" id="order_detail_container">
-            <div class="col-md-8">
+            <div class="col-12 col-lg-8">
                 {block name='displayOrderDetailTopLeft'}
                     {hook h='displayOrderDetailTopLeft' id_order=$order->id}
                 {/block}
@@ -81,7 +63,7 @@
                                 {l s='Hotel Details'}
                                 <div class="booking-actions-wrap">
                                     <div class="row">
-                                        <div class="col-xs-12 clearfix">
+                                        <div class="col-12 clearfix">
                                             {if $refund_allowed}
                                                 {if isset($id_cms_refund_policy) && $id_cms_refund_policy}
                                                     <a target="_blank" class="btn btn-default pull-right refund_policy_link" href="{$link->getCMSLink($id_cms_refund_policy)|escape:'html':'UTF-8'}">{l s='Refund Policies'}</a>
@@ -102,16 +84,16 @@
                                     <div class="description-list">
                                         <dl class="">
                                             <div class="row">
-                                                <dt class="col-xs-6 col-sm-3">{l s='Hotel Name'}</dt>
-                                                <dd class="col-xs-6 col-sm-3">{$obj_hotel_branch_information->hotel_name}</dd>
-                                                <dt class="col-xs-6 col-sm-3">{l s='Phone Number'}</dt>
-                                                <dd class="col-xs-6 col-sm-3">
+                                                <dt class="col-6 col-sm-3">{l s='Hotel Name'}</dt>
+                                                <dd class="col-6 col-sm-3">{$obj_hotel_branch_information->hotel_name}</dd>
+                                                <dt class="col-6 col-sm-3">{l s='Phone Number'}</dt>
+                                                <dd class="col-6 col-sm-3">
                                                     <a href="tel:{if $hotel_address_info.phone_mobile}{$hotel_address_info.phone_mobile}{else}{$hotel_address_info.phone}{/if}">
                                                         {if $hotel_address_info.phone_mobile}{$hotel_address_info.phone_mobile}{else}{$hotel_address_info.phone}{/if}
                                                     </a>
                                                 </dd>
-                                                <dt class="col-xs-6 col-sm-3">{l s='Email'}</dt>
-                                                <dd class="col-xs-6 col-sm-3">
+                                                <dt class="col-6 col-sm-3">{l s='Email'}</dt>
+                                                <dd class="col-6 col-sm-3">
                                                     <a href="mailto:{$obj_hotel_branch_information->email}" class="hotel-email">{$obj_hotel_branch_information->email}</a>
                                                 </dd>
                                                 {block name='displayOrderDetailHotelDetailsAfter'}
@@ -129,13 +111,13 @@
                 {/block}
 
                 {block name='order_details_payment_details_mobile'}
-                    <div class="card payment-details visible-xs visible-sm hidden-md hidden-lg">
+                    <div class="card qlo-account-card payment-details d-block d-md-none">
                         <div class="card-header">
                             {l s='Payment Details'}
                         </div>
                         <div class="card-body">
-                            <div class="detail-row">
-                                <div class=" title">{l s='Payment Method'}</div>
+                            <div class="detail-row flex-column align-items-start pb-2 mb-2 border-bottom">
+                                <div class="title text-muted small font-weight-normal mb-1">{l s='Payment Method'}</div>
                                 <div class=" value payment-method">
                                     {if $invoice && $invoiceAllowed}
                                         <span class="icon-pdf"></span>
@@ -148,9 +130,9 @@
                                 </div>
                             </div>
 
-                            <div class="detail-row">
-                                <div class="pull-left title">{l s='Status'}</div>
-                                <div class="pull-right value status">
+                            <div class="detail-row flex-column align-items-start">
+                                <div class="title text-muted small font-weight-normal mb-1">{l s='Status'}</div>
+                                <div class="value status">
                                     {if isset($order_history[0]) && $order_history[0]}
                                         <span{if isset($order_history[0].color) && $order_history[0].color} style="background-color:{$order_history[0].color|escape:'html':'UTF-8'}30; border: 1px solid {$order_history[0].color|escape:'html':'UTF-8'};" {/if} class="label">
                                             {if $order_history[0].id_order_state|in_array:$overbooking_order_states}
@@ -174,7 +156,7 @@
 
                 {block name='order_detail_hotel_location_mobile'}
                     {if isset($obj_hotel_branch_information)}
-                        <div class="card hotel-location visible-xs visible-sm hidden-md hidden-lg">
+                        <div class="card qlo-account-card hotel-location d-block d-md-none">
                             <div class="card-header">
                                 {l s='Hotel Location'}
                             </div>
@@ -279,7 +261,7 @@
                                 {l s='Product Details'}
                                 <div class="booking-actions-wrap">
                                     <div class="row">
-                                        <div class="col-xs-12 clearfix">
+                                        <div class="col-12 clearfix">
                                             {if $refund_allowed}
                                                 {if !$completeRefundRequestOrCancel}
                                                     <a class="btn btn-default pull-right order_refund_request" href="#" title="{l s='Proceed to refund'}"><span>{l s='Request Cancelation'}</span></a>
@@ -307,13 +289,14 @@
                 {/block}
 
                 {block name='order_detail_payment_summary_mobile'}
-                    <div class="card payment-summary visible-xs visible-sm hidden-md hidden-lg">
+                    <div class="card qlo-account-card payment-summary d-block d-md-none">
                         <div class="card-header">
                             {l s='Payment Summary'}
                         </div>
                         <div class="card-body">
                             <div class="prices-breakdown-table">
-                                <table class="table table-sm table-responsive table-summary">
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-summary">
                                     <tbody>
                                         {assign var=room_price_tax_excl value=$order->getTotalProductsWithoutTaxes(false, true)}
                                         {assign var=room_price_tax_incl value=$order->getTotalProductsWithTaxes(false, true)}
@@ -327,8 +310,8 @@
                                         {assign var=total_standard_products_tax_excl value=($order->getTotalProductsWithoutTaxes(false, false, Product::SELLING_PREFERENCE_STANDALONE) + $order->getTotalProductsWithoutTaxes(false, false, Product::SELLING_PREFERENCE_HOTEL_STANDALONE))}
                                         {if isset($cart_htl_data) && $cart_htl_data}
                                             <tr>
-                                                <td>{l s='Total rooms cost'} {if $use_taxes && $display_tax_label == 1}{if $priceDisplay == 1}{l s='(tax excl.)'}{elseif $priceDisplay == 0}{l s='(tax incl.)'}{/if} {/if}</td>
-                                                <td class="text-right">
+                                                <td data-label="{l s='Item'}">{l s='Total rooms cost'} {if $use_taxes && $display_tax_label == 1}{if $priceDisplay == 1}{l s='(tax excl.)'}{elseif $priceDisplay == 0}{l s='(tax incl.)'}{/if} {/if}</td>
+                                                <td class="text-right" data-label="{l s='Amount'}">
                                                     {if $priceDisplay && $use_tax}
                                                         <span class="price">{displayWtPriceWithCurrency price=($room_price_tax_excl + $room_services_price_tax_excl - $total_convenience_fee_te) currency=$currency}</span>
                                                     {else}
@@ -339,8 +322,8 @@
                                         {/if}
                                         {if (isset($hotel_service_products) && $hotel_service_products) || (isset($standalone_service_products) && $standalone_service_products)}
                                             <tr class="item">
-                                                <td>{l s='Total products cost'} {if $use_taxes && $display_tax_label == 1}{if $priceDisplay == 1}{l s='(tax excl.)'}{elseif $priceDisplay == 0}{l s='(tax incl.)'}{/if}{/if}</td>
-                                                <td class="text-right">
+                                                <td data-label="{l s='Item'}">{l s='Total products cost'} {if $use_taxes && $display_tax_label == 1}{if $priceDisplay == 1}{l s='(tax excl.)'}{elseif $priceDisplay == 0}{l s='(tax incl.)'}{/if}{/if}</td>
+                                                <td class="text-right" data-label="{l s='Amount'}">
                                                     {if $priceDisplay && $use_tax}
                                                         <span>{displayWtPriceWithCurrency price=$total_standard_products_tax_excl currency=$currency}</span>
                                                     {else}
@@ -352,8 +335,8 @@
 
                                         {if $total_convenience_fee_te || $total_convenience_fee_te}
                                              <tr class="item">
-                                                <td>{l s='Total Convenience Fees'} {if $use_taxes && $display_tax_label == 1}{if $priceDisplay == 1}{l s='(tax excl.)'}{elseif $priceDisplay == 0}{l s='(tax incl.)'}{/if}{/if}</td>
-                                                <td class="text-right">
+                                                <td data-label="{l s='Item'}">{l s='Total Convenience Fees'} {if $use_taxes && $display_tax_label == 1}{if $priceDisplay == 1}{l s='(tax excl.)'}{elseif $priceDisplay == 0}{l s='(tax incl.)'}{/if}{/if}</td>
+                                                <td class="text-right" data-label="{l s='Amount'}">
                                                     {if $priceDisplay && $use_tax}
                                                         <span class="price">{displayWtPriceWithCurrency price=$total_convenience_fee_te currency=$currency}</span>
                                                     {else}
@@ -364,31 +347,31 @@
                                         {/if}
 
                                         <tr class="totalprice item">
-                                            <td>{l s='Total Tax'}</td>
-                                            <td class="text-right">
+                                            <td data-label="{l s='Item'}">{l s='Total Tax'}</td>
+                                            <td class="text-right" data-label="{l s='Amount'}">
                                                 <span class="price">{displayWtPriceWithCurrency price=($total_tax_without_discount) currency=$currency}</span>
                                             </td>
                                         </tr>
 
                                         {if $order->total_discounts > 0}
                                             <tr>
-                                                <td>{l s='Total Vouchers'}</td>
-                                                <td class="text-right">
+                                                <td data-label="{l s='Item'}">{l s='Total Vouchers'}</td>
+                                                <td class="text-right" data-label="{l s='Amount'}">
                                                     <span class="price price-discount">-{displayWtPriceWithCurrency price=$order->total_discounts currency=$currency convert=1}</span>
                                                 </td>
                                             </tr>
                                         {/if}
                                         <tr class="totalprice item">
-                                            <td><strong>{l s='Final Booking Total'}<strong></td>
-                                            <td class="text-right">
+                                            <td data-label="{l s='Item'}"><strong>{l s='Final Booking Total'}<strong></td>
+                                            <td class="text-right" data-label="{l s='Amount'}">
                                                 <strong><span class="price">{displayWtPriceWithCurrency price=$order->total_paid currency=$currency}</span></strong>
                                             </td>
                                         </tr>
 
                                         {if isset($refundReqBookings) && $refundReqBookings}
                                             <tr class="totalprice item">
-                                                <td>{l s='* Refunded Amount'}</td>
-                                                <td class="text-right">
+                                                <td data-label="{l s='Item'}">{l s='* Refunded Amount'}</td>
+                                                <td class="text-right" data-label="{l s='Amount'}">
                                                     <span class="price">{displayWtPriceWithCurrency price=$refundedAmount currency=$currency}</span>
                                                 </td>
                                             </tr>
@@ -396,8 +379,8 @@
 
                                         {if $order->total_paid_tax_incl > $order->total_paid_real}
                                             <tr class="totalprice item">
-                                                <td>{l s='Due Amount'}</td>
-                                                <td class="text-right">
+                                                <td data-label="{l s='Item'}">{l s='Due Amount'}</td>
+                                                <td class="text-right" data-label="{l s='Amount'}">
                                                     <span class="price">{displayWtPriceWithCurrency price=($order->total_paid_tax_incl - $order->total_paid_real) currency=$currency}</span>
                                                 </td>
                                             </tr>
@@ -407,7 +390,8 @@
                                             {hook h='displayOrderDetailPaymentSummaryRow' id_order=$order->id}
                                         {/block}
                                     </tbody>
-                                </table>
+                                    </table>
+                                </div>
                             </div>
 
                             {block name='displayOrderDetailPaymentSummaryAfter'}
@@ -418,37 +402,38 @@
                 {/block}
 
                 {block name='order_detail_guest_details_mobile'}
-                    <div class="card guest-details visible-xs visible-sm hidden-md hidden-lg">
+                    <div class="card qlo-account-card guest-details d-block d-md-none">
                         <div class="card-header">
                             {l s='Guest Details'}
                         </div>
                         <div class="card-body">
                             <div class="guest-details-table">
-                                <table class="table table-sm table-responsive table-summary">
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-summary">
                                     <tbody>
                                         {if $customerGuestDetail}
                                             {if isset($customerGuestDetail->firstname) && $customerGuestDetail->firstname}
                                                 <tr>
-                                                    <td>{l s='Name'}</td>
-                                                    <td class="text-right">{$customerGuestDetail->firstname|escape:'html':'UTF-8'} {$customerGuestDetail->lastname|escape:'html':'UTF-8'}</td>
+                                                    <td data-label="{l s='Field'}">{l s='Name'}</td>
+                                                    <td class="text-right" data-label="{l s='Value'}">{$customerGuestDetail->firstname|escape:'html':'UTF-8'} {$customerGuestDetail->lastname|escape:'html':'UTF-8'}</td>
                                                 </tr>
                                             {/if}
                                             {if isset($customerGuestDetail->email) && $customerGuestDetail->email}
                                                 <tr>
-                                                    <td>{l s='Email'}</td>
-                                                    <td class="text-right">{$customerGuestDetail->email|escape:'html':'UTF-8'}</td>
+                                                    <td data-label="{l s='Field'}">{l s='Email'}</td>
+                                                    <td class="text-right" data-label="{l s='Value'}">{$customerGuestDetail->email|escape:'html':'UTF-8'}</td>
                                                 </tr>
                                             {/if}
                                             {if isset($customerGuestDetail->phone) && $customerGuestDetail->phone}
                                                 <tr>
-                                                    <td>{l s='Mobile'}</td>
-                                                    <td class="text-right">{$customerGuestDetail->phone|escape:'html':'UTF-8'}</td>
+                                                    <td data-label="{l s='Field'}">{l s='Mobile'}</td>
+                                                    <td class="text-right" data-label="{l s='Value'}">{$customerGuestDetail->phone|escape:'html':'UTF-8'}</td>
                                                 </tr>
                                             {/if}
                                         {else}
                                             <tr>
-                                                <td>{l s='Name'}</td>
-                                                <td class="text-right">
+                                                <td data-label="{l s='Field'}">{l s='Name'}</td>
+                                                <td class="text-right" data-label="{l s='Value'}">
                                                     {if isset($address_invoice->firstname) && $address_invoice->firstname}
                                                         {$address_invoice->firstname|escape:'html':'UTF-8'} {$address_invoice->lastname|escape:'html':'UTF-8'}
                                                     {elseif isset($guestInformations['firstname']) && $guestInformations['firstname']}
@@ -458,14 +443,14 @@
                                             </tr>
 
                                             <tr>
-                                                <td>{l s='Email'}</td>
-                                                <td class="text-right">{$guestInformations['email']|escape:'html':'UTF-8'}</td>
+                                                <td data-label="{l s='Field'}">{l s='Email'}</td>
+                                                <td class="text-right" data-label="{l s='Value'}">{$guestInformations['email']|escape:'html':'UTF-8'}</td>
                                             </tr>
 
                                             {if isset($guestInformations['phone']) && $guestInformations['phone']}
                                                 <tr>
-                                                    <td>{l s='Phone'}</td>
-                                                    <td class="text-right">{$guestInformations['phone']|escape:'html':'UTF-8'} </td>
+                                                    <td data-label="{l s='Field'}">{l s='Phone'}</td>
+                                                    <td class="text-right" data-label="{l s='Value'}">{$guestInformations['phone']|escape:'html':'UTF-8'} </td>
                                                 </tr>
                                             {/if}
                                         {/if}
@@ -474,7 +459,8 @@
                                             {hook h='displayOrderDetailGuestDetailsRow' id_order=$order->id}
                                         {/block}
                                     </tbody>
-                                </table>
+                                    </table>
+                                </div>
                             </div>
 
                             {block name='displayOrderDetailGuestDetailsAfter'}
@@ -538,7 +524,7 @@
 
                 {block name='order_detail_order_messages'}
                     {if !$is_guest}
-                        <div class="card order-messages {if !count($messages)}hide{/if}">
+                        <div class="card order-messages {if !count($messages)}unvisible{/if}">
                             <div class="card-header">
                                 {l s='Messages'}
                             </div>
@@ -585,7 +571,7 @@
                                                     {l s='To add a comment about a room type, please select one first.'}
                                                 {/if}
                                             </p>
-                                            <select name="id_product" class="form-control">
+                                            <select name="id_product" class="form-control col-md-6">
                                                 <option value="0">{l s='-- Choose --'}</option>
                                                 {if $roomTypes}
                                                     {foreach from=$roomTypes item=product}
@@ -609,7 +595,7 @@
                                         <div class="submit">
                                             <input type="hidden" name="id_order" value="{$order->id|intval|escape:'html':'UTF-8'}" />
                                             <input type="submit" class="unvisible" name="submitMessage" value="{l s='Send'}" />
-                                            <button type="submit" name="submitMessage" id="submitMessage" class="button btn button-medium"><span>{l s='Send'}</span></button>
+                                            <button type="submit" name="submitMessage" id="submitMessage" class="btn btn-primary btn-medium"><span>{l s='Send'}</span></button>
                                         </div>
                                     </form>
                                 {/block}
@@ -622,13 +608,13 @@
                     {hook h='displayOrderDetailBottomLeft' id_order=$order->id}
                 {/block}
             </div>
-            <div class="col-md-4">
+            <div class="col-12 col-lg-4">
                 {block name='displayOrderDetailTopRight'}
                     {hook h='displayOrderDetailTopRight' id_order=$order->id}
                 {/block}
 
                 {block name='order_detail_payment_details'}
-                    <div class="card payment-details hidden-xs hidden-sm visible-md">
+                    <div class="card payment-details d-none d-md-block">
                         <div class="card-header">
                             {l s='Payment Details'}
                         </div>
@@ -673,7 +659,7 @@
 
                 {block name='order_detail_hotel_location'}
                     {if isset($obj_hotel_branch_information)}
-                        <div class="card hotel-location hidden-xs hidden-sm visible-md">
+                        <div class="card hotel-location d-none d-md-block">
                             <div class="card-header">
                                 {l s='Hotel Location'}
                             </div>
@@ -715,7 +701,7 @@
                 {/block}
 
                 {block name='order_detail_payment_summary'}
-                    <div class="card payment-summary hidden-xs hidden-sm visible-md">
+                    <div class="card payment-summary d-none d-md-block">
                         <div class="card-header">
                             {l s='Payment Summary'}
                         </div>
@@ -826,7 +812,7 @@
                 {/block}
 
                 {block name='order_detail_guest_details'}
-                    <div class="card guest-details hidden-xs hidden-sm visible-md">
+                    <div class="card guest-details d-none d-md-block">
                         <div class="card-header">
                             {l s='Guest Details'}
                         </div>
@@ -919,9 +905,9 @@
                                 <div class="card-body">
                                     <div class="errors" style="display: none;"></div>
 
-                                    <div class="col-xs-12">
+                                    <div class="col-12">
                                         <div class="row no-gutters">
-                                            <div class="col-xs-4">
+                                            <div class="col-4">
                                                 <ul class="nav nav-tabs nav-stacked">
                                                     {assign var='flag_is_first_iteration' value=true}
                                                     {if $cart_htl_data|count}
@@ -950,7 +936,7 @@
                                                     {/if}
                                                 </ul>
                                             </div>
-                                            <div class="col-xs-8">
+                                            <div class="col-8">
                                                 <div class="tab-content clearfix">
                                                     {assign var='flag_is_first_iteration' value=true}
                                                     {foreach from=$cart_htl_data key=data_k item=data_v}
@@ -958,11 +944,11 @@
                                                             <div id="room-info-tab-{$data_v.id_product}-{$rm_k}" class="tab-pane {if $flag_is_first_iteration}active{/if}">
                                                                 <div class="refund_element_summary clearfix">
                                                                     <p class="refund_element_name">{$data_v.name}</p>
-                                                                    <div class="col-xs-3">
+                                                                    <div class="col-3">
                                                                         <p>{l s='Total Rooms'}</p>
                                                                         <strong>{$rm_v.num_rm|string_format:'%02d'}</strong>
                                                                     </div>
-                                                                    <div class="col-xs-3">
+                                                                    <div class="col-3">
                                                                         <p>{l s='Cancelled Rooms'}</p>
                                                                         <strong>{($rm_v.count_cancelled + $rm_v.count_refunded)|string_format:'%02d'}</strong>
                                                                     </div>
@@ -991,10 +977,10 @@
                                                                                 <div class="extra-services-wrap clearfix">
                                                                                     {if $has_services}
                                                                                         <div class="services-wrap clearfix">
-                                                                                            <div class="col-xs-3">
+                                                                                            <div class="col-3">
                                                                                                 <strong>{l s='Services'}</strong>
                                                                                             </div>
-                                                                                            <div class="col-xs-9">
+                                                                                            <div class="col-9">
                                                                                                 {foreach from=$rm_v.additional_services[$hotel_booking_detail.id_htl_booking]['additional_services'] item=service}
                                                                                                     <span class="service">{$service.name}</span>
                                                                                                 {/foreach}
@@ -1003,10 +989,10 @@
                                                                                     {/if}
                                                                                     {if $has_facilities}
                                                                                         <div class="facilities-wrap clearfix">
-                                                                                            <div class="col-xs-3">
+                                                                                            <div class="col-3">
                                                                                                 <strong>{l s='Facilities'}</strong>
                                                                                             </div>
-                                                                                            <div class="col-xs-9">
+                                                                                            <div class="col-9">
                                                                                                 {foreach from=$rm_v.extra_demands[$hotel_booking_detail.id_room]['extra_demands'] item=facility}
                                                                                                     <span class="facility">{$facility.name}</span>
                                                                                                 {/foreach}
@@ -1124,6 +1110,7 @@
             <div id="popup-view-extra-services" class="popup-view-extra-services" style="display: none;"></div>
         {/block}
     {/if}
+    </div>
 
     {block name='order_detail_js_vars'}
         {strip}

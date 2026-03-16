@@ -33,7 +33,7 @@ class HotelReservationSystem extends Module
     {
         $this->name = 'hotelreservationsystem';
         $this->tab = 'administration';
-        $this->version = '1.7.0';
+        $this->version = '1.7.1';
         $this->author = 'Webkul';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -74,20 +74,56 @@ class HotelReservationSystem extends Module
             }
         }
         //End
-        $this->context->controller->addCSS($this->_path.'/views/css/HotelReservationFront.css');
-        $this->context->controller->addJS($this->_path.'/views/js/HotelReservationFront.js');
     }
 
-    public function hookActionFrontControllerSetMedia()
+    public function hookDisplayHome()
     {
-        if (Configuration::get('WK_CUSTOMER_SUPPORT_PHONE_NUMBER') != ''
-            || Configuration::get('WK_CUSTOMER_SUPPORT_EMAIL') != ''
-        ) {
-            $this->context->controller->addCSS($this->getPathUri().'views/css/hook/display-nav.css');
+        $this->context->controller->addCSS(_PS_JS_DIR_.'owl-carousel/assets/owl.carousel.min.css');
+        $this->context->controller->addCSS(_PS_JS_DIR_.'owl-carousel/assets/owl.theme.default.min.css');
+        $this->context->controller->addJS(_PS_JS_DIR_.'owl-carousel/owl.carousel.min.js');
+        $this->context->controller->addJS($this->_path.'/views/js/HotelReservationFront.js');
+
+        Media::addJsDef([
+            'HOTEL_BLOCK_NAV_TYPE' => Configuration::get('HOTEL_BLOCK_NAV_TYPE'),
+            'SLIDER_NAV_TYPE_DOTS' => HotelHelper::SLIDER_NAV_TYPE_DOTS,
+            'SLIDER_NAV_TYPE_BUTTON' => HotelHelper::SLIDER_NAV_TYPE_BUTTON,
+        ]);
+
+        $HOTEL_BLOCK_DISPLAY_HEADING = Configuration::get('HOTEL_BLOCK_DISPLAY_HEADING', $this->context->language->id);
+        $HOTEL_BLOCK_DISPLAY_DESCRIPTION = Configuration::get('HOTEL_BLOCK_DISPLAY_DESCRIPTION', $this->context->language->id);
+
+        $objHotelDisplayBlock = new HotelDisplayBlock();
+        if ($hotelInfoData = $objHotelDisplayBlock->getHotelBlockData($this->context->language->id, true)) {
+            $hotelInfoData = array_column($hotelInfoData, null, 'id_hotel');
+            $defaultImageLink = $this->context->link->getImageLink(
+                '',
+                $this->context->language->iso_code."-default",
+                ImageType::getFormatedName('large')
+            );
+
+            $objHotelImage = new HotelImage();
+            foreach ($hotelInfoData as $idHotel => $hotelInfo) {
+                if ($hotelInfo['id_cover_image']) {
+                    $hotelInfoData[$idHotel]['image_link'] = $this->context->link->getMediaLink(
+                        $objHotelImage->getImageLink($hotelInfo['id_cover_image'], ImageType::getFormatedName('large'))
+                    );
+                } else {
+                    $hotelInfoData[$idHotel]['image_link'] = $defaultImageLink;
+                }
+            }
         }
 
-    }
+        $this->context->smarty->assign(
+            array(
+                'HOTEL_BLOCK_DISPLAY_HEADING' => $HOTEL_BLOCK_DISPLAY_HEADING,
+                'HOTEL_BLOCK_DISPLAY_DESCRIPTION' => $HOTEL_BLOCK_DISPLAY_DESCRIPTION,
+                'hotelInfoData' => $hotelInfoData,
+            )
+        );
 
+        return $this->display(__FILE__, 'hotelInfoBlock.tpl');
+    }
+    
     public function hookDisplayNav()
     {
         $this->smarty->assign(array(
@@ -281,45 +317,6 @@ class HotelReservationSystem extends Module
             $result['cart_htl_data'] = $cart_htl_data;
         }
         return $result;
-    }
-
-    public function hookDisplayLeftColumn()
-    {
-        if (Tools::getValue('controller') == 'category') {
-            if (($apiKey = Configuration::get('PS_API_KEY'))
-                && Configuration::get('WK_GOOGLE_ACTIVE_MAP')
-                && ($PS_MAP_ID = Configuration::get('PS_MAP_ID'))
-            ) {
-                $idCategory = Tools::getValue('id_category');
-                $idHotel = HotelBranchInformation::getHotelIdByIdCategory($idCategory);
-                $objHotel = new HotelBranchInformation($idHotel, $this->context->language->id);
-
-                if (floatval($objHotel->latitude) != 0
-                    && floatval($objHotel->longitude) != 0
-                ) {
-                    Media::addJsDef(array(
-                        'hotel_location' => array(
-                            'latitude' => $objHotel->latitude,
-                            'longitude' => $objHotel->longitude,
-                            'map_input_text' => $objHotel->map_input_text,
-                        ),
-                        'PS_MAP_ID' => $PS_MAP_ID,
-                        'hotel_name' => $objHotel->hotel_name,
-                        'PS_STORES_ICON' => $this->context->link->getMediaLink(_PS_IMG_.Configuration::get('PS_STORES_ICON')),
-                    ));
-
-                    $this->context->controller->addJS(
-                        'https://maps.googleapis.com/maps/api/js?key='.$apiKey.
-                        '&libraries=places,marker&loading=async&callback=initMap&language='.$this->context->language->iso_code.'&region='.$this->context->country->iso_code
-                    );
-                    $this->context->controller->addJS($this->getPathUri().'views/js/searchResultsMap.js');
-                    $this->context->controller->addCSS($this->getPathUri().'views/css/searchResultsMap.css');
-
-                    $this->context->smarty->assign('hotel', $objHotel);
-                    return $this->display(__FILE__, 'searchResultsMap.tpl');
-                }
-            }
-        }
     }
 
     public function hookDisplayAfterHookTop()
@@ -557,6 +554,7 @@ class HotelReservationSystem extends Module
         $this->installTab('AdminHotelFeatures', 'Manage Hotel Features', 'AdminHotelReservationSystemManagement');
         $this->installTab('AdminOrderRefundRules', 'Manage Order Refund Rules', 'AdminHotelReservationSystemManagement');
         $this->installTab('AdminOrderRefundRequests', 'Manage Order Refund Requests', 'AdminHotelReservationSystemManagement');
+        $this->installTab('AdminHotelImageCategory', 'Manage Hotel Image Category', 'AdminHotelReservationSystemManagement');
 
         $this->installTab('AdminHotelConfigurationSetting', 'General Settings', 'AdminHotelReservationSystemManagement');
         $this->installTab('AdminHotelBedTypes', 'Bed Types', 'AdminCatalog');
@@ -566,12 +564,14 @@ class HotelReservationSystem extends Module
         $this->installTab('AdminRoomTypeGlobalDemand', 'Additional Demand Configuration', 'AdminHotelConfigurationSetting', false);
         $this->installTab('AdminBookingDocument', 'Booking Documents', false, false);
 
+        $this->installTab('AdminHotelDisplay', 'Display Hotel Block', false, false);
+
         return true;
     }
 
     public function installTab($class_name, $tab_name, $tab_parent_name = false, $need_tab = true)
     {
-        $tab = new Tab();
+        $tab = new Tab((int) Tab::getIdFromClassName($class_name));
         $tab->active = 1;
         $tab->class_name = $class_name;
         $tab->name = array();
@@ -644,10 +644,9 @@ class HotelReservationSystem extends Module
                 'actionObjectProfileDeleteBefore',
                 'actionObjectGroupDeleteBefore',
                 'actionOrderStatusPostUpdate',
-                'displayLeftColumn',
                 'actionCartSummary',
-                'actionFrontControllerSetMedia',
                 'displayNav',
+                'displayHome',
                 'displayExternalNavigationHook',
             )
         );

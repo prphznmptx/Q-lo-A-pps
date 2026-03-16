@@ -26,6 +26,7 @@ require_once 'classes/HotelRoomType.php';
 require_once 'classes/HotelRoomInformation.php';
 require_once 'classes/HotelBranchInformation.php';
 require_once 'classes/HotelImage.php';
+require_once 'classes/HotelImageCategory.php';
 require_once 'classes/HotelFeatures.php';
 require_once 'classes/HotelBranchFeatures.php';
 require_once 'classes/HotelBookingDetail.php';
@@ -60,6 +61,8 @@ require_once 'classes/ServiceProductOption.php';
 
 require_once 'classes/HotelSettingsLink.php';
 require_once 'classes/HotelBookingDocument.php';
+// @todo: add demo data for hotel display block
+require_once 'classes/HotelDisplayBlock.php';
 
 // Web services classes
 require_once 'classes/WebserviceSpecificManagementHotelAri.php';

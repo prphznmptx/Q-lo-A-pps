@@ -64,6 +64,9 @@ class CategoryControllerCore extends FrontController
             $this->addJS(_THEME_JS_DIR_.'scenes.js');
             $this->addJqueryPlugin(array('scrollTo', 'serialScroll'));
         }
+        $this->addCSS(_PS_JS_DIR_.'/owl-carousel/assets/owl.carousel.min.css');
+        $this->addCSS(_PS_JS_DIR_.'/owl-carousel/assets/owl.theme.default.min.css');
+        $this->addJS(_PS_JS_DIR_.'/owl-carousel/owl.carousel.min.js');
 
         $this->addJS(_THEME_JS_DIR_.'category.js');
     }
@@ -238,6 +241,106 @@ class CategoryControllerCore extends FrontController
 
             $feat_img_dir = _PS_IMG_.'rf/';
             $ratting_img = _MODULE_DIR_.'hotelreservationsystem/views/img/Slices/icons-sprite.png';
+            $objHotel = new HotelBranchInformation($id_hotel, $this->context->language->id);
+            $invoiceAddressPatternRules['avoid'] = ['lastname', 'firstname'];
+
+            $idHotelAddress = $objHotel->getHotelIdAddress();
+            $objHotelAddress = new Address((int) $idHotelAddress);
+            $formattedHotelAddress = AddressFormat::generateAddress($objHotelAddress, $invoiceAddressPatternRules, ', ', ' ');
+            $objHotelImage = new HotelImage();
+            $hotelImageLargeType = ImageType::getFormatedName('large');
+            $hotelImageSmallType = ImageType::getFormatedName('small');
+
+            $hotelImages = array();
+            if ($hotelImagesByHotel = $objHotelImage->getImagesByHotelId($id_hotel)) {
+                foreach ($hotelImagesByHotel as $hotelImage) {
+                    $hotelImages[] = array(
+                        'id' => (int) $hotelImage['id'],
+                        'cover' => (bool) $hotelImage['cover'],
+                        'large_link' => $this->context->link->getMediaLink(
+                            $objHotelImage->getImageLink((int) $hotelImage['id'], $hotelImageLargeType)
+                        ),
+                        'small_link' => $this->context->link->getMediaLink(
+                            $objHotelImage->getImageLink((int) $hotelImage['id'], $hotelImageSmallType)
+                        ),
+                        'id_htl_image_category' => $hotelImage['id_htl_image_category'],
+                        'category_name' => $hotelImage['category_name']
+                    );
+                }
+            }
+            $hotelCoverImage = null;
+            if ($hotelImages) {
+                foreach ($hotelImages as $hotelImage) {
+                    if ($hotelImage['cover']) {
+                        $hotelCoverImage = $hotelImage;
+                        break;
+                    }
+                }
+
+                if ($hotelCoverImage === null) {
+                    $hotelCoverImage = $hotelImages[0];
+                }
+            }
+
+            $hotelGalleryImages = array();
+            if ($hotelCoverImage !== null && $hotelImages) {
+                foreach ($hotelImages as $hotelImage) {
+                    if ((int) $hotelImage['id'] === (int) $hotelCoverImage['id']) {
+                        continue;
+                    }
+                    $hotelGalleryImages[] = $hotelImage;
+                }
+            }
+
+            $hotelGalleryImages = array_slice($hotelGalleryImages, 0, 2);
+
+            // Organize all images by category for the full gallery
+            $hotelGalleryByIdCategory = array();
+            if ($hotelImages) {
+                foreach ($hotelImages as $image) {
+                    $categoryId = isset($image['id_htl_image_category']) && $image['id_htl_image_category'] ? $image['id_htl_image_category'] : 'uncategorized';
+                    $categoryName = isset($image['category_name']) && $image['category_name'] ? $image['category_name'] : 'Uncategorized';
+                    if (!isset($hotelGalleryByIdCategory[$categoryId])) {
+                        $hotelGalleryByIdCategory[$categoryId] = array('id' => $categoryId, 'name' => $categoryName, 'images' => array());
+                    }
+                    
+                    $hotelGalleryByIdCategory[$categoryId]['images'][] = array(
+                        'id' => $image['id'],
+                        'large_link' => $this->context->link->getMediaLink($objHotelImage->getImageLink((int) $image['id'], $hotelImageLargeType)),
+                        'small_link' => $this->context->link->getMediaLink($objHotelImage->getImageLink((int) $image['id'], $hotelImageSmallType)),
+                        'cover' => $image['cover']
+                    );
+                }
+            }
+            // Get all image categories for the hotel
+            $hotelImageCategories = HotelImageCategory::getImageCategories($this->context->language->id);
+
+            // Google Map on category page
+            $displayHotelLocation = false;
+            if (($apiKey = Configuration::get('PS_API_KEY')) && Configuration::get('WK_GOOGLE_ACTIVE_MAP') && ($PS_MAP_ID = Configuration::get('PS_MAP_ID'))) {
+                $idCategory = Tools::getValue('id_category');
+                $idHotel = HotelBranchInformation::getHotelIdByIdCategory($idCategory);
+                $objHotel = new HotelBranchInformation($idHotel, $this->context->language->id);
+
+                if (floatval($objHotel->latitude) != 0 && floatval($objHotel->longitude) != 0) {
+                    $displayHotelLocation = true;
+                    Media::addJsDef(array(
+                        'hotel_location' => array(
+                            'latitude' => $objHotel->latitude,
+                            'longitude' => $objHotel->longitude,
+                            'map_input_text' => $objHotel->map_input_text,
+                        ),
+                        'PS_MAP_ID' => $PS_MAP_ID,
+                        'hotel_name' => $objHotel->hotel_name,
+                        'PS_STORES_ICON' => $this->context->link->getMediaLink(_PS_IMG_.Configuration::get('PS_STORES_ICON')),
+                    ));
+
+                    $this->addJS('https://maps.googleapis.com/maps/api/js?key='.$apiKey.'&libraries=places,marker&loading=async&callback=initMap&language='.$this->context->language->iso_code.'&region='.$this->context->country->iso_code);
+
+                    $this->context->smarty->assign('hotel', $objHotel);
+                }
+            }
+
             $this->context->smarty->assign(array(
                 'warning_num' => $warning_num,
                 'num_days' => $num_days,
@@ -249,6 +352,15 @@ class CategoryControllerCore extends FrontController
                 'display_all_room_types' => $displayAllRoomsTypes,
                 'id_hotel' => $id_hotel,
                 'currency' => $currency,
+                'objHotel' => $objHotel,
+                'display_hotel_location' => $displayHotelLocation,
+                'hotel_contact' => $objHotelAddress->phone,
+                'hotel_address' => $formattedHotelAddress,
+                'hotel_cover_image' => $hotelCoverImage,
+                'hotel_gallery_images' => $hotelGalleryImages,
+                'hotel_gallery_all_images' => $hotelImages,
+                'hotel_gallery_by_category' => $hotelGalleryByIdCategory,
+                'hotel_image_categories' => $hotelImageCategories,
                 'feat_img_dir' => $feat_img_dir,
                 'ratting_img' => $ratting_img,
             ));

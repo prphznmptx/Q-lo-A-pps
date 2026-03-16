@@ -24,10 +24,13 @@
 *}
 
 {block name='order_confirmation'}
-	{capture name=path}{l s='Order confirmation'}{/capture}
+	{capture name=path}
+		<li class="breadcrumb-item"><span class="navigation_page">{l s='Order confirmation'}</span></li>
+	{/capture}
 	{block name='order_confirmation_heading'}
-		<h1 class="page-heading">{l s='Booking confirmation'} : <span class="bold">{$order->reference}</span></h1>
+		<h1 class="page-heading text-bolder h5 font-weight-bold mb-3 text-center">{l s='Booking confirmation'} : <span class="font-weight-bold">{$order->reference}</span></h1>
 	{/block}
+	<div class="container-md qlo-order-confirmation-page">
 
 	{assign var='current_step' value='payment'}
 	{block name='order_steps'}
@@ -44,7 +47,7 @@
 
 	<div class="order-confirmation-column">
         {if $HOOK_PAYMENT_RETURN}
-            <div class="card">
+            <div class="qlo-account-card card mb-3">
                 <div class="card-body">
                 {block name='displayPaymentReturn'}
                     {$HOOK_PAYMENT_RETURN}
@@ -73,23 +76,23 @@
 				{block name='order_details'}
 					<div id="order-detail-content" class="">
 						<div class="row">
-							<div class="col-md-8 order-product-summary">
+							<div class="col-12 col-lg-8 order-product-summary mb-3 mb-lg-0">
 								{if isset($cart_htl_data)}
-									<div class="card">
+									<div class="qlo-account-card card mb-3">
 										<div class="card-header">{l s='Room Details'}</div>
 										<div class="card-body">
 											{foreach from=$cart_htl_data key=data_k item=data_v}
 												{foreach from=$data_v['date_diff'] key=rm_k item=rm_v}
 													<div class="product-detail" data-id-product="{$data_v.id_product}" data-date-diff="{$rm_k}">
 														<div class="row">
-															<div class="col-xs-3 col-sm-2">
+															<div class="col-3 col-sm-2">
 																<a href="{$link->getProductLink($data_v['id_product'])}">
 																	<img src="{$data_v['cover_img']}" class="img-responsive"/>
 																</a>
 															</div>
-															<div class="col-xs-9 col-sm-10">
+															<div class="col-9 col-sm-10">
 																<div class="row">
-																	<div class="col-xs-12">
+																	<div class="col-12">
 																		<p class="product-name">
 																			<a href="{$link->getProductLink($data_v['id_product'])}">
 																				{$data_v['name']}
@@ -100,41 +103,41 @@
 
 																<div class="row">
 																	{assign var="is_full_date" value=($show_full_date && ($rm_v['data_form']|date_format:'%D' == $rm_v['data_to']|date_format:'%D'))}
-																	<div class="col-xs-12 col-md-6">
+																	<div class="col-12 col-md-6">
 																		<div class="row">
-																			<dt class="col-xs-5">{l s='Check-in'}</dt>
-																			<dd class="col-xs-7">{dateFormat date=$rm_v.data_form full=$is_full_date}</dd>
+																			<dt class="col-5">{l s='Check-in'}</dt>
+																			<dd class="col-7">{dateFormat date=$rm_v.data_form full=$is_full_date}</dd>
 																		</div>
 																	</div>
-																	<div class="col-xs-12 col-md-6">
+																	<div class="col-12 col-md-6">
 																		<div class="row">
-																			<dt class="col-xs-5">{l s='Check-out'}</dt>
-																			<dd class="col-xs-7">{dateFormat date=$rm_v.data_to full=$is_full_date}</dd>
+																			<dt class="col-5">{l s='Check-out'}</dt>
+																			<dd class="col-7">{dateFormat date=$rm_v.data_to full=$is_full_date}</dd>
 																		</div>
 																	</div>
 																</div>
 
 																<div class="row">
-																	<div class="col-xs-12 col-md-6">
+																	<div class="col-12 col-md-6">
 																		<div class="row">
-																			<dt class="col-xs-5">{l s='Rooms'}</dt>
-																			<dd class="col-xs-7">{$rm_v.num_rm|string_format:'%02d'}</dd>
+																			<dt class="col-5">{l s='Rooms'}</dt>
+																			<dd class="col-7">{$rm_v.num_rm|string_format:'%02d'}</dd>
 																		</div>
 																	</div>
-																	<div class="col-xs-12 col-md-6">
+																	<div class="col-12 col-md-6">
 																		<div class="row">
-																			<dt class="col-xs-5">{l s='Guests'}</dt>
-																			<dd class="col-xs-7">
+																			<dt class="col-5">{l s='Guests'}</dt>
+																			<dd class="col-7">
 																				{$rm_v.adults|string_format:'%02d'} {if $rm_v.adults > 1}{l s='Adults'}{else}{l s='Adult'}{/if}{if $rm_v.children}, {$rm_v.children|string_format:'%02d'} {if $rm_v.children > 1}{l s='Children'}{else}{l s='Child'}{/if}{/if}
 																			</dd>
 																		</div>
 																	</div>
 																</div>
 																<div class="row">
-																	<div class="col-xs-12 col-md-6">
+																	<div class="col-12 col-md-6">
 																		<div class="row">
-																			<dt class="col-xs-5">{l s='Extra Services'}</dt>
-																			<dd class="col-xs-7">
+																			<dt class="col-5">{l s='Extra Services'}</dt>
+																			<dd class="col-7">
 																				{if (isset($rm_v['extra_demands']) && $rm_v['extra_demands']) || isset($rm_v['additional_services']) && $rm_v['additional_services']}
 																						<a data-date_from="{$rm_v['data_form']}" data-date_to="{$rm_v['data_to']}" data-id_product="{$data_v['id_product']}" data-id_order="{$data_v['id_order']}" data-action="{$link->getPageLink('order-detail')}" class="open_rooms_extra_services_panel" href="#rooms_type_extra_services_form">
 																				{/if}
@@ -149,10 +152,10 @@
 																			</dd>
 																		</div>
 																	</div>
-																	<div class="col-xs-12 col-md-6">
+																	<div class="col-12 col-md-6">
 																		<div class="row">
-																			<dt class="col-xs-5">{l s='Total Price'}</dt>
-																			<dd class="col-xs-7">
+																			<dt class="col-5">{l s='Total Price'}</dt>
+																			<dd class="col-7">
 																				{if $group_use_tax}
 																					{displayWtPriceWithCurrency price=($rm_v['amount_tax_incl'] + $rm_v['extra_demands_price_ti'] + $rm_v['additional_services_price_ti'] + $rm_v['additional_services_price_auto_add_ti']) currency=$objOrderCurrency}
 																				{else}
@@ -208,7 +211,7 @@
 									</div>
 								{/if}
 								{if isset($cart_standalone_service_products) || isset($cart_hotel_service_products)}
-									<div class="card">
+									<div class="qlo-account-card card">
 										<div class="card-header">{l s='Product Details'}</div>
 										<div class="card-body">
 											{if isset($cart_hotel_service_products)}
@@ -216,16 +219,16 @@
 													<div class="product-detail" data-id-product="{$product.id_product}">
 														<div class="row">
 															{block name='order_hotel_product_image'}
-																<div class="col-xs-3 col-sm-2">
+																<div class="col-3 col-sm-2">
 																	<a href="{$link->getProductLink($product.id_product)|escape:'html':'UTF-8'}" title="{$product.product_name|escape:'html':'UTF-8'}" target="_blank">
 																		<img class="img img-responsive img-room-type" src="{$product.cover_img|escape:'html':'UTF-8'}" />
 																	</a>
 																</div>
 															{/block}
 															{block name='order_hotel_product_detail'}
-																<div class="col-xs-9 col-sm-10 info-wrap">
+																<div class="col-9 col-sm-10 info-wrap">
 																	<div class="row">
-																		<div class="col-xs-12">
+																		<div class="col-12">
 																			<p class="product-name">
 																				<a href="{$link->getProductLink($product.id_product)|escape:'html':'UTF-8'}" title="{$product.product_name|escape:'html':'UTF-8'}" target="_blank" class="product-name">
 																					{$product.product_name|escape:'html':'UTF-8'}{if isset($product.option_name) && $product.option_name} : {$product.option_name|escape:'html':'UTF-8'}{/if}
@@ -237,22 +240,22 @@
                                                                                 </p>
                                                                             {/if}
 																		</div>
-																		<div class="col-xs-12">
+																		<div class="col-12">
 																			<div class="description-list">
 																				<dl class="">
 																					<div class="row">
 																						{if $product.allow_multiple_quantity}
-																							<div class="col-xs-12 col-md-6">
+																							<div class="col-12 col-md-6">
 																								<div class="row">
-																									<dt class="col-xs-5">{l s='Quantity'}</dt>
-																									<dd class="col-xs-7">{$product.product_quantity}</dd>
+																									<dt class="col-5">{l s='Quantity'}</dt>
+																									<dd class="col-7">{$product.product_quantity}</dd>
 																								</div>
 																							</div>
 																						{/if}
-																						<div class="col-xs-12 col-md-6">
+																						<div class="col-12 col-md-6">
 																							<div class="row">
-																								<dt class="col-xs-5">{l s='Unit Price'}</dt>
-																								<dd class="col-xs-7">
+																								<dt class="col-5">{l s='Unit Price'}</dt>
+																								<dd class="col-7">
 																									{if $group_use_tax}
 																										{displayWtPriceWithCurrency price=$product.unit_price_tax_incl  currency=$currency}
 																									{else}
@@ -264,13 +267,13 @@
 																					</div>
 																					<div class="row">
 																						{if $product.allow_multiple_quantity}
-																							<div class="col-xs-12 col-md-6">
+																							<div class="col-12 col-md-6">
 																							</div>
 																						{/if}
-																						<div class="col-xs-12 col-md-6">
+																						<div class="col-12 col-md-6">
 																							<div class="row">
-																								<dt class="col-xs-5">{l s='Total Pricing'}</dt>
-																								<dd class="col-xs-7">
+																								<dt class="col-5">{l s='Total Pricing'}</dt>
+																								<dd class="col-7">
 																									{if $group_use_tax}
 																										{displayWtPriceWithCurrency price=$product.total_price_tax_incl  currency=$currency}
 																									{else}
@@ -295,38 +298,38 @@
 													<div class="product-detail" data-id-product="{$product.id_product}">
 														<div class="row">
 															{block name='order_hotel_product_image'}
-																<div class="col-xs-3 col-sm-2">
+																<div class="col-3 col-sm-2">
 																	<a href="{$link->getProductLink($product.id_product)|escape:'html':'UTF-8'}" title="{$product.product_name|escape:'html':'UTF-8'}" target="_blank">
 																		<img class="img img-responsive img-room-type" src="{$product.cover_img|escape:'html':'UTF-8'}" />
 																	</a>
 																</div>
 															{/block}
 															{block name='order_hotel_product_detail'}
-																<div class="col-xs-9 col-sm-10 info-wrap">
+																<div class="col-9 col-sm-10 info-wrap">
 																	<div class="row">
-																		<div class="col-xs-12">
+																		<div class="col-12">
 																			<p class="product-name">
 																				<a href="{$link->getProductLink($product.id_product)|escape:'html':'UTF-8'}" title="{$product.product_name|escape:'html':'UTF-8'}" target="_blank" class="product-name">
 																					{$product.product_name|escape:'html':'UTF-8'}{if isset($product.option_name) && $product.option_name} : {$product.option_name|escape:'html':'UTF-8'}{/if}
 																				</a>
 																			</p>
 																		</div>
-																		<div class="col-xs-12">
+																		<div class="col-12">
 																			<div class="description-list">
 																				<dl class="">
 																					<div class="row">
 																						{if $product.allow_multiple_quantity}
-																							<div class="col-xs-12 col-md-6">
+																							<div class="col-12 col-md-6">
 																								<div class="row">
-																									<dt class="col-xs-5">{l s='Quantity'}</dt>
-																									<dd class="col-xs-7">{$product.product_quantity}</dd>
+																									<dt class="col-5">{l s='Quantity'}</dt>
+																									<dd class="col-7">{$product.product_quantity}</dd>
 																								</div>
 																							</div>
 																						{/if}
-																						<div class="col-xs-12 col-md-6">
+																						<div class="col-12 col-md-6">
 																							<div class="row">
-																								<dt class="col-xs-5">{l s='Unit Price'}</dt>
-																								<dd class="col-xs-7">
+																								<dt class="col-5">{l s='Unit Price'}</dt>
+																								<dd class="col-7">
 																									{if $group_use_tax}
 																										{displayWtPriceWithCurrency price=$product.unit_price_tax_incl  currency=$currency}
 																									{else}
@@ -338,13 +341,13 @@
 																					</div>
 																					<div class="row">
 																						{if $product.allow_multiple_quantity}
-																							<div class="col-xs-12 col-md-6">
+																							<div class="col-12 col-md-6">
 																							</div>
 																						{/if}
-																						<div class="col-xs-12 col-md-6">
+																						<div class="col-12 col-md-6">
 																							<div class="row">
-																								<dt class="col-xs-5">{l s='Total Pricing'}</dt>
-																								<dd class="col-xs-7">
+																								<dt class="col-5">{l s='Total Pricing'}</dt>
+																								<dd class="col-7">
 																									{if $group_use_tax}
 																										{displayWtPriceWithCurrency price=$product.total_price_tax_incl  currency=$currency}
 																									{else}
@@ -368,16 +371,16 @@
 									</div>
 								{/if}
 							</div>
-							<div class="col-md-4">
+							<div class="col-12 col-lg-4">
 								{block name='order_detail_payment_details'}
-									<div class="card">
+									<div class="qlo-account-card card mb-3">
 										<div class="card-header">
 											{l s='Payment Details'}
 										</div>
 										<div class="card-body">
 											<div class="row">
-												<label class="col-xs-6 title">{l s='Payment Method'}</label>
-												<div class="col-xs-6 text-right value payment-method">
+												<label class="col-6 title">{l s='Payment Method'}</label>
+												<div class="col-6 text-right value payment-method">
 													{* {if $invoice && $invoiceAllowed}
 														<span class="icon-pdf"></span>
 														<a target="_blank" href="{$link->getPageLink('pdf-invoice', true)}?id_order={$order->id|intval}{if $is_guest}&amp;secure_key={$order->secure_key|escape:'html':'UTF-8'}{/if}" title="{l s='Click here to download invoice.'}">
@@ -390,8 +393,8 @@
 											</div>
 											<br>
 											<div class="row">
-												<label class="col-xs-6 title">{l s='Status'}</label>
-												<div class="col-xs-6 text-right value status">
+												<label class="col-6 title">{l s='Status'}</label>
+												<div class="col-6 text-right value status">
 													{if isset($order_history[0]) && $order_history[0]}
 														<span{if isset($order_history[0].color) && $order_history[0].color} style="background-color:{$order_history[0].color|escape:'html':'UTF-8'}30; border: 1px solid {$order_history[0].color|escape:'html':'UTF-8'};" {/if} class="label">
 															{if $order_history[0].id_order_state|in_array:$overbooking_order_states}
@@ -413,14 +416,15 @@
 									</div>
 								{/block}
 								{block name='order_detail_payment_summary'}
-									<div class="card">
+									<div class="qlo-account-card card">
 										<div class="card-header">
 											{l s='Payment Summary'}
 										</div>
 										<div class="card-body">
 											<div class="prices-breakdown-table">
-												<table class="table table-sm table-responsive table-summary">
-													<tbody>
+												<div class="table-responsive">
+													<table class="table table-sm table-summary mb-0">
+														<tbody>
 														{if isset($cart_htl_data)}
 															<tr class="item">
 																<td>
@@ -515,8 +519,9 @@
 														{/if}
 
 
-													</tbody>
-												</table>
+														</tbody>
+													</table>
+												</div>
 											</div>
 										</div>
 									</div>
@@ -525,13 +530,13 @@
 						</div>
 					</div>
 				{/block}
-				<p>{l s='An email has been sent with this information.'}
+				<p class="mt-3">{l s='An email has been sent with this information.'}
 					<br /><strong>{l s='Your booking has been received successfully and we are looking forward to welcoming you.'}</strong>
 					<br />{l s='If you have questions, comments or concerns, please contact our'} <a class="cust_serv_lnk" href="{$link->getPageLink('contact', true)|escape:'html'}">{l s='expert customer support team.'}</a>
 				</p>
-				<p class="cart_navigation exclusive">
-					<a class="btn" href="{$link->getPageLink('history', true)|escape:'html':'UTF-8'}" title="{l s='Go to your order history page'}"><i class="icon-chevron-left"></i>{l s='View your order history'}</a>
-				</p>
+				<div class="d-flex justify-content-start mb-3">
+					<a class="link text-secondary" href="{$link->getPageLink('history', true)|escape:'html':'UTF-8'}" title="{l s='Go to your order history page'}"><i class="icon-angles-left"></i> {l s='View your order history'}</a>
+				</div>
 			{/if}
 		{/if}
 	</div>
@@ -560,4 +565,5 @@
 			{addJsDefL name=refund_request_sending_error}{l s='Some error occurred while processing request for order cancellation.' js=1}{/addJsDefL}
 		{/strip}
 	{/block}
+	</div>
 {/block}

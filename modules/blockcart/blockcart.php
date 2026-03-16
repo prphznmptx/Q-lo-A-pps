@@ -490,7 +490,6 @@ class Blockcart extends Module
             return;
         }
 
-        $this->context->controller->addCSS(($this->_path).'blockcart.css', 'all');
         if ((int) (Configuration::get('PS_BLOCK_CART_AJAX'))) {
             $this->context->controller->addJS(($this->_path).'ajax-cart.js');
             $this->context->controller->addJqueryPlugin(array('scrollTo', 'serialScroll', 'bxslider'));
@@ -545,11 +544,6 @@ class Blockcart extends Module
     }
 
     public function hookDisplayNav($params)
-    {
-        return $this->hookTop($params);
-    }
-
-    public function hookDisplayTopSubSecondaryBlock($params)
     {
         return $this->hookTop($params);
     }
