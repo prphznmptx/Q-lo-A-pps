@@ -125,16 +125,16 @@
 	<div class="form-group" id="hotel_selection">
 		{if isset($htl_room_type)}
 			<label class="control-label col-sm-3 required">
-				{l s='Hotel'}
+				{l s='Property'}
 			</label>
 			<div class="col-sm-5">
 				<input type="text" class="form-control" value="{$htl_full_info['hotel_name']}" readonly>
 				<input type="hidden" name="id_hotel" value="{$htl_room_type['id_hotel']}">
-				<p class="help-block">{l s='Hotel once assigned cannot be reassigned'}</p>
+				<p class="help-block">{l s='Property once assigned cannot be reassigned'}</p>
 			</div>
 		{else}
 			<label class="control-label col-sm-3 required" for="hotel_place">
-				{l s='Select Hotel'}
+				{l s='Select Property'}
 			</label>
 			<div class="col-sm-5">
 			{if isset($htl_info) && $htl_info}
@@ -143,9 +143,9 @@
 						<option value="{$htl_dtl['id_hotel']}" >{$htl_dtl['hotel_name']}</option>
 					{/foreach}
 				</select>
-				<p class="help-block">{l s='Hotel once assigned cannot be reassigned'}</p>
+				<p class="help-block">{l s='Property once assigned cannot be reassigned'}</p>
 			{else}
-				<div class="control-label col-sm-3 text-danger">{l s='No hotel are available'}</div>
+				<div class="control-label col-sm-3 text-danger">{l s='No property are available'}</div>
 			{/if}
 			</div>
 		{/if}
@@ -465,6 +465,68 @@
 		</div>
 	{/if}
 
+	{if isset($room_type_selling_object_info) && $room_type_selling_object_info}
+		<div class="form-group" id="room_type_selection">
+			<label class="control-label col-sm-3">
+				<span class="label-tooltip" data-toggle="tooltip" title="{l s='Select the stay selling type for this room type.'}">
+					{l s='Room Type Selling'}
+				</span>
+			</label>
+			<div class="col-sm-5">
+				<select name="id_room_type_selling_object" id="id_room_type_selling_object" class="form-control chosen" >
+					{foreach from=$room_type_selling_object_info item=room_type_selling_object_type_info}
+						<option value="{$room_type_selling_object_type_info['id_room_type_selling_object']}" {if isset($selected_room_type_selling_object) && $room_type_selling_object_type_info['id_room_type_selling_object'] == $selected_room_type_selling_object}selected{/if}>{$room_type_selling_object_type_info['name']}</option>
+					{/foreach}
+				</select>
+			</div>
+		</div>
+	{/if}
+
+
+	{assign var="has_booking_method" value=(isset($selected_booking_method) && $selected_booking_method)}
+	<div class="form-group">
+		<div class="col-lg-1"></span></div>
+		<label class="control-label col-lg-2">
+			<span class="label-tooltip" data-toggle="tooltip" title="{l s='Override the global booking method setting for this room type.'}">
+				{l s='Search Type'}
+			</span>
+		</label>
+		<div class="col-lg-9">
+			<span class="switch prestashop-switch fixed-width-lg">
+				<input onclick="showBookingMehtodOption(true);" type="radio" name="booking_method_switch" id="booking_method_on" value="1" {if $has_booking_method}checked="checked" {/if} />
+				<label for="booking_method_on" class="radioCheck">
+					{l s='Yes'}
+				</label>
+				<input onclick="showBookingMehtodOption(false);"  type="radio" name="booking_method_switch" id="booking_method_off" value="0" {if !$has_booking_method }checked="checked"{/if} />
+				<label for="booking_method_off" class="radioCheck">
+					{l s='No'}
+				</label>
+				<a class="slide-button btn"></a>
+			</span>
+			<p class="help-block">
+				{l s='Disabled state uses the,'} <a href="{$global_booking_config_link|escape:'html':'UTF-8'}" target="_blank">{l s='global booking search type '}</a> {l s='setting is used.'}
+			</p>
+		</div>
+	</div>
+
+	<div class="form-group booking_method_product_options" {if !$has_booking_method}style="display:none;"{/if}>
+		<label class="control-label col-sm-3">
+			<span class="label-tooltip" data-toggle="tooltip" title="{l s='Override the global booking method setting for this room type.'}">
+				{l s='Booking Method'}
+			</span>
+		</label>
+		<div class="col-sm-5">
+			<div id="booking_method_select" class="margin-top-5" {if !$has_booking_method}style="display:none;"{/if}>
+				<select name="booking_method" id="booking_method" class="form-control" {if !$has_booking_method}disabled="disabled"{/if}>
+					{foreach from=$booking_methods_info item=booking_method_info}
+						<option value="{$booking_method_info['id']}" {if $has_booking_method && $booking_method_info['id'] == $selected_booking_method}selected{/if}>
+							{$booking_method_info['name']}
+						</option>
+					{/foreach}
+				</select>
+			</div>
+		</div>
+	</div>
 	<div class="form-group" id="bed_types_selection">
 		<label class="control-label col-sm-3">
 			<span class="label-tooltip" data-toggle="tooltip" title="{l s='Select all bed types available for this room type.'}">

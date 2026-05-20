@@ -1368,6 +1368,68 @@ class HotelHelper
         return true;
     }
 
+    public function createHotelDefaultPropertyTypes()
+    {
+        $propertyTypes = array(
+            'Hotel',
+            'Motel',
+            'Resort',
+            'Hostel',
+            'Guest House',
+            'Lodge',
+            'Apartment',
+            'Vacation Rental',
+            'Homestay',
+            'Co-Living',
+            'Camping',
+            'Bed & Breakfast',
+        );
+
+        $languages = Language::getLanguages(true);
+        foreach ($propertyTypes as $typeName) {
+            $objType = new HotelPropertyType();
+            $objType->active = 1;
+            foreach ($languages as $lang) {
+                $objType->name[$lang['id_lang']] = $typeName;
+            }
+            $objType->save();
+        }
+
+        return true;
+    }
+
+    public function createHotelDefaultRoomSellingTypes()
+    {
+        $sellingObjects = array(
+            'Room',
+            'Apartment',
+            'Villa',
+            'Cottage',
+            'Bungalow',
+            'House',
+            'Chalet',
+            'Cabin',
+            'Studio',
+            'Penthouse',
+            'Camping Pitch',
+            'Overwater Bungalow',
+            'Heritage Room',
+            'Houseboat',
+        );
+
+        $languages = Language::getLanguages(true);
+        foreach ($sellingObjects as $typeName) {
+            $objType = new RoomTypeSellingObject();
+            $objType->active = 1;
+            foreach ($languages as $lang) {
+                $objType->name[$lang['id_lang']] = $typeName;
+            }
+            $objType->save();
+        }
+
+        return true;
+    }
+
     public static function getPsProducts($id_lang, $start = 0, $limit = 0, $booking_product = null)
     {
         $sql = 'SELECT p.`id_product`, pl.`name`, p.`booking_product`
@@ -1386,6 +1448,7 @@ class HotelHelper
     {
         $obj_hotel_info = new HotelBranchInformation();
         $obj_hotel_info->active = 1;
+        $obj_hotel_info->id_property_type = 1;
         $obj_hotel_info->email = 'hotelprime@htl.com';
         $obj_hotel_info->check_in = '12:00';
         $obj_hotel_info->check_out = '11:00';
@@ -1989,6 +2052,7 @@ class HotelHelper
             $product->show_at_front = 1;
             $product->is_virtual = 1;
             $product->indexed = 1;
+            $product->id_room_type_selling_object= 1;
             $product->save();
             $product_id = $product->id;
 
@@ -2477,6 +2541,8 @@ class HotelHelper
         $this->saveDummyHotelFeatures($htl_id);
         $this->saveDummyProductsAndRelatedInfo($htl_id);
         $this->saveDummyServiceProductsAndRelatedInfo();
+        $this->createHotelDefaultPropertyTypes();
+        $this->createHotelDefaultRoomSellingTypes();
 
         return true;
     }

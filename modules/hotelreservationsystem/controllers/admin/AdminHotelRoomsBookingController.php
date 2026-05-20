@@ -41,8 +41,8 @@ class AdminHotelRoomsBookingController extends ModuleAdminController
 
         parent::__construct();
 
-        $this->_conf[52] = $this->l('Room in the booking is successfully reallocated');
-        $this->_conf[53] = $this->l('Room in the booking is successfully swapped');
+        $this->_conf[52] = $this->l('Stay in the booking is successfully reallocated');
+        $this->_conf[53] = $this->l('Stay in the booking is successfully swapped');
     }
 
     public function init()
@@ -368,11 +368,16 @@ class AdminHotelRoomsBookingController extends ModuleAdminController
         );
 
         $allotmentTypes = HotelBookingDetail::getAllAllotmentTypes();
-        $occupancyRequiredForBooking = false;
-        if (Configuration::get('PS_BACKOFFICE_ROOM_BOOKING_TYPE') == HotelBookingDetail::PS_ROOM_UNIT_SELECTION_TYPE_OCCUPANCY) {
-            $occupancyRequiredForBooking = true;
-        }
 
+        foreach ($booking_data['rm_data'] as $roomKey => $roomData) {
+            if (!isset($roomData['id_product'])) {
+                continue;
+            }
+
+            $booking_data['rm_data'][$roomKey]['occupancy_required_for_booking'] =
+               (int) Product::isOccupancyBookingMethod($roomData['id_product']);
+        }
+        
         $this->context->smarty->assign(array(
             'adults' => $adults,
             'children' => $children,
@@ -382,7 +387,6 @@ class AdminHotelRoomsBookingController extends ModuleAdminController
             'occupancy' => $this->occupancy,
             'date_from' => $this->date_from,
             'date_to' => $this->date_to,
-            'occupancy_required_for_booking' => $occupancyRequiredForBooking,
             'max_child_age' => Configuration::get('WK_GLOBAL_CHILD_MAX_AGE'),
             'link' => $this->context->link,
             'ALLOTMENT_MANUAL' => HotelBookingDetail::ALLOTMENT_MANUAL,
@@ -571,13 +575,13 @@ class AdminHotelRoomsBookingController extends ModuleAdminController
         if ($bookingData = $objBookingDetail->getBookingData($bookingParams)) {
             if ($bookingData['stats']['num_avail']) {
                 $eventColor = '#7EC77B';
-                $title = sprintf($this->l('Available Rooms : %s'), $bookingData['stats']['num_avail']);
+                $title = sprintf($this->l('Available Stays : %s'), $bookingData['stats']['num_avail']);
             } elseif ($bookingData['stats']['num_part_avai']) {
                 $eventColor = '#FFC224';
-                $title = sprintf($this->l('Partially Available Rooms : %s'), $bookingData['stats']['num_part_avai']);
+                $title = sprintf($this->l('Partially Available Stays : %s'), $bookingData['stats']['num_part_avai']);
             } else {
                 $eventColor = '#FF3838';
-                $title = sprintf($this->l('Available Rooms : %s'), $bookingData['stats']['num_avail']);
+                $title = sprintf($this->l('Available Stays : %s'), $bookingData['stats']['num_avail']);
             }
             $bookingData['date_from_format'] = Tools::displayDate($searchDateFrom);
             $bookingData['date_to_format'] = Tools::displayDate($searchDateTo);
@@ -639,7 +643,7 @@ class AdminHotelRoomsBookingController extends ModuleAdminController
             if (validate::isLoadedObject($objHotelBranch = new HotelBranchInformation($id_hotel))) {
                 $hotelIdAddress = $objHotelBranch->getHotelIdAddress();
             } else {
-                $this->errrors[] = $this->l('Hotel not found');
+                $this->errrors[] = $this->l('Property not found');
             }
 
         }
@@ -683,7 +687,7 @@ class AdminHotelRoomsBookingController extends ModuleAdminController
         $date_from = Tools::getValue('date_from');
         $date_to = Tools::getValue('date_to');
         $occupancy = Tools::getValue('occupancy');
-        if (Configuration::get('PS_BACKOFFICE_ROOM_BOOKING_TYPE') == HotelBookingDetail::PS_ROOM_UNIT_SELECTION_TYPE_OCCUPANCY) {
+        if (Product::isOccupancyBookingMethod($id_product)) {
             if (!Validate::isOccupancy($occupancy)) {
                 $occupancy = array();
             }
@@ -941,7 +945,7 @@ class AdminHotelRoomsBookingController extends ModuleAdminController
             $modal = array(
                 'modal_id' => 'room-reallocation-modal',
                 'modal_class' => 'modal-md order_detail_modal',
-                'modal_title' => '<i class="icon icon-refresh"></i> &nbsp'.$this->l('Room Reallocation / Swap'),
+                'modal_title' => '<i class="icon icon-refresh"></i> &nbsp'.$this->l('Stay Reallocation / Swap'),
                 'modal_content' => $this->context->smarty->fetch('controllers/orders/modals/_room_reallocation.tpl'),
                 'modal_actions' => null,
             );
@@ -958,10 +962,6 @@ class AdminHotelRoomsBookingController extends ModuleAdminController
     {
         parent::setMedia();
         $currency = new Currency((int)Configuration::get('PS_CURRENCY_DEFAULT'));
-        $occupancyRequiredForBooking = false;
-        if (Configuration::get('PS_BACKOFFICE_ROOM_BOOKING_TYPE') == HotelBookingDetail::PS_ROOM_UNIT_SELECTION_TYPE_OCCUPANCY) {
-            $occupancyRequiredForBooking = true;
-        }
         if ($this->context->employee->isSuperAdmin()) {
             $backOrderConfigKey = 'PS_BACKDATE_ORDER_SUPERADMIN';
         } else {
@@ -980,27 +980,28 @@ class AdminHotelRoomsBookingController extends ModuleAdminController
             'SELLING_PREFERENCE_WITH_ROOM_TYPE' => Product::SELLING_PREFERENCE_WITH_ROOM_TYPE,
             'SELLING_PREFERENCE_STANDALONE' => Product::SELLING_PREFERENCE_STANDALONE,
             'max_child_age' => Configuration::get('WK_GLOBAL_CHILD_MAX_AGE'),
+            'max_child_in_room' => Configuration::get('WK_GLOBAL_MAX_CHILD_IN_ROOM'),
             'occupancy_required_for_booking' => $occupancyRequiredForBooking,
             'rooms_reallocation_url' => $this->context->link->getAdminLink('AdminHotelRoomsBooking'),
             'rooms_booking_url' => $this->context->link->getAdminLink('AdminHotelRoomsBooking'),
             'opt_select_all' => $this->l('All Types', null, true),
-            'slt_another_htl' => $this->l('Select Another Hotel', null, true),
+            'slt_another_htl' => $this->l('Select Another Property', null, true),
             'product_type_cond' => $this->l('Product type is required', null, true),
             'from_date_cond' => $this->l('From date is required', null, true),
             'to_date_cond' => $this->l('To date is required', null, true),
-            'hotel_name_cond' => $this->l('Hotel Name is required', null, true),
+            'hotel_name_cond' => $this->l('Property Name is required', null, true),
             'num_rooms_cond' => $this->l('Number of Rooms is required', null, true),
             'add_to_cart' => $this->l('Add To Cart', null, true),
             'remove' => $this->l('Remove', null, true),
             'noRoomTypeAvlTxt' => $this->l('No room type available.', null, true),
-            'slct_rm_err' => $this->l('Please select a room first.', null, true),
+            'slct_rm_err' => $this->l('Please select a stay first.', null, true),
             'slct_rm_type_err' => $this->l('Please select a room type first.', null, true),
             'product_added_cart_txt' => $this->l('Product added in cart', null, true),
             'info_icon_path' => _MODULE_DIR_.$this->module->name.'/views/img/Slices/info-icon.svg',
             'select_age_txt' => $this->l('Select age', null, true),
             'under_1_age' => $this->l('Under 1', null, true),
-            'room_txt' => $this->l('Room', null, true),
-            'rooms_txt' => $this->l('Rooms', null, true),
+            'room_txt' => $this->l('Stay', null, true),
+            'rooms_txt' => $this->l('Stays', null, true),
             'remove_txt' => $this->l('Remove', null, true),
             'adult_txt' => $this->l('Adults', null, true),
             'adults_txt' => $this->l('Adults', null, true),
@@ -1009,7 +1010,7 @@ class AdminHotelRoomsBookingController extends ModuleAdminController
             'below_txt' => $this->l('Below', null, true),
             'years_txt' => $this->l('years', null, true),
             'all_children_txt' => $this->l('All Children', null, true),
-            'max_occupancy_reached_txt' => $this->l('Maximum room occupancy reached', null, true),
+            'max_occupancy_reached_txt' => $this->l('Maximum stay occupancy reached', null, true),
             'max_adults_txt' => $this->l('Maximum adult occupancy reached', null, true),
             'max_children_txt' => $this->l('Maximum children occupancy reached', null, true),
             'no_children_allowed_txt' => $this->l('Only adults can be accommodated', null, true),
@@ -1017,13 +1018,13 @@ class AdminHotelRoomsBookingController extends ModuleAdminController
             'PS_BACKDATE_ORDER_ALLOW' => $PS_BACKDATE_ORDER_ALLOW,
             // 'check_calender_var' => $check_calender_var,
             'txtSomeErr' => $this->l('Some error occurred. Please try again.', null, true),
-            'no_rm_avail_txt' => $this->l('No room available.', null, true),
-            'no_realloc_rm_avail_txt' => $this->l('No room available for reallocation.', null, true),
+            'no_rm_avail_txt' => $this->l('No stay available.', null, true),
+            'no_realloc_rm_avail_txt' => $this->l('No stay available for reallocation.', null, true),
             'no_realloc_rm_type_avail_txt' => $this->l('No room type available for reallocation.', null, true),
-            'no_swap_rm_avail_txt' => $this->l('No room available for swap.', null, true),
-            'select_room_txt' => $this->l('Select room', null, true),
-            'added_room_success_txt' => $this->l('Room added to cart successfully', null, true),
-            'removed_room_success_txt' => $this->l('Room removed from cart successfully', null, true),
+            'no_swap_rm_avail_txt' => $this->l('No stay available for swap.', null, true),
+            'select_room_txt' => $this->l('Select stay', null, true),
+            'added_room_success_txt' => $this->l('Stay added to cart successfully', null, true),
+            'removed_room_success_txt' => $this->l('Stay removed from cart successfully', null, true),
         );
         if (Configuration::get('PS_BACKOFFICE_SEARCH_TYPE') == HotelBookingDetail::SEARCH_TYPE_OWS ) {
             $jsVars['is_occupancy_wise_search'] = true;

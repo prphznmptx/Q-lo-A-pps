@@ -309,10 +309,7 @@ class CartControllerCore extends FrontController
         }
 
         if ($product->booking_product) {
-            $occupancyRequiredForBooking = false;
-            if (Configuration::get('PS_FRONT_ROOM_UNIT_SELECTION_TYPE') == HotelBookingDetail::PS_ROOM_UNIT_SELECTION_TYPE_OCCUPANCY) {
-                $occupancyRequiredForBooking = true;
-            }
+            $occupancyRequiredForBooking = Product::isOccupancyBookingMethod($this->id_product);
 
             if ($occupancyRequiredForBooking && $operator == 'up') {
                 if ($occupancy = json_decode(Tools::getValue('occupancy'), true)) {

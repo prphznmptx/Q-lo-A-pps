@@ -33,16 +33,14 @@
 				{if isset($cart_detail_data) && $cart_detail_data}
 					<thead>
 						<tr>
-							<th><span class="title_box">{l s='Room No.'}</span></th>
-							<th><span class="title_box">{l s='Room Image'}</th>
+							<th><span class="title_box">{l s='Stay No.'}</span></th>
+							<th><span class="title_box">{l s='Stay Image'}</th>
 							<th><span class="title_box">{l s='Room Type'}</span></th>
 							<th><span class="title_box">{l s='Duration'}</span></th>
-							{if $occupancy_required_for_booking}
-							<th><span class="fixed-width-lg title_box">{l s='Occupancy'}</span></th>
-						{/if}
+						<th><span class="fixed-width-lg title_box">{l s='Occupancy / Quantity'}</span></th>
 						<th><span class="title_box">{l s='Unit Price (tax excl)'}</span></th>
 							<th><span class="title_box">{l s='Extra Services / Fees (tax excl)'}</span></th>
-							{* <th><span class="title_box">{l s='Total Rooms Price (tax excl)'}</span></th> *}
+							{* <th><span class="title_box">{l s='Total Stays Price (tax excl)'}</span></th> *}
 							<th><span class="title_box">{l s='Total Price (tax excl)'}</span></th>
 							<th></th>
 						</tr>
@@ -52,13 +50,17 @@
 						{foreach from=$cart_detail_data item=data}
 							<tr  data-id-booking-data="{$data.id}" data-id-product="{$data.id_product}" data-id-room="{$data.id_room}" data-date-from="{$data.date_from}" data-date-to="{$data.date_to}" >
 								<td>{$data.room_num|escape:'html':'UTF-8'} {hook h='displayRoomNumAfter' data=$data type='adminOrder'}</td>
-								<td><img src="{$data.image_link|escape:'html':'UTF-8'}" title="Room image" /></td>
+								<td><img src="{$data.image_link|escape:'html':'UTF-8'}" title="Stay image" /></td>
 								<td>
 									<p>{$data.room_type|escape:'html':'UTF-8'}</p>
 								</td>
 								{assign var="is_full_date" value=($show_full_date && ($data['date_from']|date_format:'%D' == $data['date_to']|date_format:'%D'))}
 								<td>{dateFormat date=$data.date_from full=$is_full_date} - {dateFormat date=$data.date_to full=$is_full_date}</td>
-								{if $occupancy_required_for_booking}
+								{assign var=room_occ_required value=false}
+								{if isset($data.occupancy_required_for_booking)}
+									{assign var=room_occ_required value=$data.occupancy_required_for_booking}
+								{/if}
+								{if $room_occ_required}
 									<td>
 										<div class="dropdown">
 											<button class="booking_guest_occupancy btn btn-default btn-left btn-block input-occupancy" type="button">
@@ -72,7 +74,7 @@
 													<input type="hidden" class="max_children" value="{if isset($data['room_type_info'])}{$data['room_type_info']['max_children']|escape:'html':'UTF-8'}{/if}">
 													<input type="hidden" class="max_guests" value="{if isset($data['room_type_info'])}{$data['room_type_info']['max_guests']|escape:'html':'UTF-8'}{/if}">
 													<div class="occupancy_info_block selected" occ_block_index="0">
-														<div class="occupancy_info_head col-sm-12"><span class="room_num_wrapper">{l s='Room - 1'}</span></div>
+														<div class="occupancy_info_head col-sm-12"><span class="room_num_wrapper">{l s='Stay - 1'}</span></div>
 														<div class="row">
 															<div class="col-xs-6 occupancy_count_block">
 																<div class="col-sm-12">
@@ -115,6 +117,10 @@
 												</div>
 											</div>
 										</div>
+									</td>
+								{else}
+									<td>
+										<span class="text-muted">1</span>
 									</td>
 								{/if}
 								<td id="cart_detail_data_unit_price_{$data.id|escape:'html':'UTF-8'}">

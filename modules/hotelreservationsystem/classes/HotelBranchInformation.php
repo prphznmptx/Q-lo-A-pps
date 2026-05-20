@@ -26,6 +26,7 @@ class HotelBranchInformation extends ObjectModel
     public $id_category;
     public $hotel_name;
     public $email;
+    public $id_property_type;
     public $check_in;
     public $check_out;
     public $description;
@@ -51,6 +52,7 @@ class HotelBranchInformation extends ObjectModel
         'fields' => array(
             'id_category' => array('type' => self::TYPE_INT, 'validate' => 'isUnsignedId'),
             'email' => array('type' => self::TYPE_STRING,'validate' => 'isEmail', 'size' => 255, 'required' => true),
+            'id_property_type' => array('type' => self::TYPE_INT, 'validate' => 'isUnsignedId'),
             'rating' => array('type' => self::TYPE_INT, 'validate' => 'isUnsignedId', 'required' => true),
             'check_in' => array('type' => self::TYPE_STRING, 'required' => true),
             'check_out' => array('type' => self::TYPE_STRING, 'required' => true),
