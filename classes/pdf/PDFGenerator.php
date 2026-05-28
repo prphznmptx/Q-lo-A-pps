@@ -207,6 +207,7 @@ class PDFGeneratorCore extends TCPDF
         return $this->output($filename, $output);
     }
 
+    
     /**
      * Write a PDF page
      */
@@ -214,7 +215,10 @@ class PDFGeneratorCore extends TCPDF
     {
         $this->SetHeaderMargin(5);
         $this->SetFooterMargin(21);
-        $this->setMargins(10, 40, 10);
+        $this->setMargins(10, 10, 10);
+        if(isset($this->header) && !empty($this->header)) {
+            $this->setMargins(10, 40, 10);
+        }
         $this->AddPage();
         $this->writeHTML($this->content, true, false, true, false, '');
     }
