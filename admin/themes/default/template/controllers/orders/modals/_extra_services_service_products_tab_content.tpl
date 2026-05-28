@@ -53,7 +53,9 @@
                             {foreach $additionalServices['additional_services'] as $service}
                                 <tr class="room_demand_block" data-id_service_product_order_detail="{$service['id_service_product_order_detail']}">
                                     <td>
-                                        <div>{$service['name']|escape:'html':'UTF-8'}</div>
+                                        <div>
+                                            {$service['name']|escape:'html':'UTF-8'}
+                                        </div>
                                         <input value="{$service['id_service_product_order_detail']|escape:'html':'UTF-8'}" name="id_service_product_order_detail[]" type="hidden"/>
                                     </td>
                                     <td>
@@ -82,8 +84,12 @@
                                         <div class="input-group">
                                             <span class="input-group-addon">{$currencySign}</span>
                                             <input type="text" class="form-control unit_price" value="{Tools::ps_round($service['unit_price_tax_excl'], 2)}" data-id-product="{$service['id_product']}" name="service_price[{$service['id_service_product_order_detail']}]">
-                                            {if Product::PRICE_CALCULATION_METHOD_PER_DAY == $service.price_calculation_method}
-                                                <span class="input-group-addon">{l s='/ night'}</span>
+                                            {if Product::getPriceCalculationApplicableDays(
+                                                $service.price_calculation_method,
+                                                $additionalServices['date_from'],
+                                                $additionalServices['date_to']
+                                            ) > 1}
+                                                <span class="input-group-addon">{l s='/ day'}</span>
                                             {/if}
                                         </div>
                                     </td>
@@ -130,6 +136,7 @@
 									</td>
 									<td>
 										{$product['name']|escape:'html':'UTF-8'}
+										{include file='controllers/orders/modals/_partials/_price-calculation-info.tpl' pcm=$product['price_calculation_method']|default:0}
 									</td>
 									<td class="text-center">
 										{if $product['auto_add_to_cart'] && $product['price_addition_type'] == Product::PRICE_ADDITION_TYPE_WITH_ROOM}
@@ -152,9 +159,13 @@
 										<div class="input-group">
 											<span class="input-group-addon">{$currencySign}</span>
 											<input type="text" class="form-control unit_price" name="service_price[{$product['id_product']|escape:'html':'UTF-8'}]" value="{$product['price_tax_exc']}" data-id-product="{$product.id_product}">
-											{if Product::PRICE_CALCULATION_METHOD_PER_DAY == $product['price_calculation_method']}
-												<span class="input-group-addon">{l s='/ night'}</span>
-											{/if}
+												{if Product::getPriceCalculationApplicableDays(
+                                                    $product['price_calculation_method'],
+                                                    $additionalServices['date_from'],
+                                                    $additionalServices['date_to']
+                                                ) > 1}
+													<span class="input-group-addon">{l s='/ day'}</span>
+												{/if}
 										</div>
 									</td>
 								</tr>
@@ -189,11 +200,26 @@
                 </div>
                 <div class="row form-group">
                     <div class="col-sm-6">
-                        <label class="control-label">{l s='Price calculation method'}</label>
-                        <select class="form-control" name="new_service_price_calc_method">
-                            <option value="{Product::PRICE_CALCULATION_METHOD_PER_BOOKING}">{l s='Add price once for the booking range'}</option>
-                            <option value="{Product::PRICE_CALCULATION_METHOD_PER_DAY}">{l s='Add price for each day of booking'}</option>
-                        </select>
+                        <label class="control-label required">{l s='Price calculation method'}</label>
+                        <input type="hidden" name="new_service_price_calc_method" id="price_calculation_method" value="{$product->price_calculation_method|intval}">
+                        <div class="checkbox">
+                            <label>
+                                <input type="checkbox" id="pcm_checkin">
+                                {l s='Check-in day'}
+                            </label>
+                        </div>
+                        <div class="checkbox">
+                            <label>
+                                <input type="checkbox" id="pcm_checkout">
+                                {l s='Check-out day'}
+                            </label>
+                        </div>
+                        <div class="checkbox">
+                            <label>
+                                <input type="checkbox" id="pcm_duringstay"/>
+                                {l s='During-stay days'}
+                            </label>
+                        </div>
                     </div>
                     <div class="col-sm-6">
                         <label class="control-label">{l s='Auto added service'}</label>
@@ -268,7 +294,10 @@
 						<td>
 							{$service['id_product']|escape:'html':'UTF-8'}{if !$service['product_deleted']} <a target="blank" href="{$link->getAdminLink('AdminNormalProducts')|escape:'html':'UTF-8'}&amp;id_product={$service['id_product']|escape:'html':'UTF-8'}&amp;updateproduct"><i class="icon-external-link-sign"></i></a>{/if}
 						</td>
-						<td>{$service['name']|escape:'html':'UTF-8'}</td>
+						<td>
+                            {$service['name']|escape:'html':'UTF-8'}
+                            {include file='controllers/orders/modals/_partials/_price-calculation-info.tpl' pcm=$service.price_calculation_method|default:0}
+                        </td>
 						<td>
 							{if $service['product_auto_add'] && $service['product_price_addition_type'] == Product::PRICE_ADDITION_TYPE_INDEPENDENT}
 								<span class="badge badge-info label">{l s='Convenience fee'}</span>
@@ -286,9 +315,13 @@
                         </td>
 						<td>
 							{displayPrice price=$service['unit_price_tax_excl'] currency=$orderCurrency}
-							{if $service['price_calculation_method'] == Product::PRICE_CALCULATION_METHOD_PER_DAY}
-								{l s='/ night'}
-							{/if}
+								{if Product::getPriceCalculationApplicableDays(
+                                    $service['price_calculation_method'],
+                                    $additionalServices['date_from'],
+                                    $additionalServices['date_to']
+                                ) > 1}
+									{l s='/ day'}
+								{/if}
 						</td>
 						<td>
 							{displayPrice price=$service['total_price_tax_excl'] currency=$orderCurrency}

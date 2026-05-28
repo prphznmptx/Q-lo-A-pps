@@ -38,6 +38,7 @@
                 {block name='service_product_name'}
                     <div class="col-sm-12 clearfix service-product-block">
                         <span class="service-product-name">{$service_product['name']}</span>
+                        {include file='_partials/price-calculation-info.tpl' pcm=$service_product.price_calculation_method|default:0}
                     </div>
                 {/block}
                 {block name='service_product_description'}
@@ -53,7 +54,14 @@
                         {if !$PS_CATALOG_MODE && !$order_date_restrict && ($service_product.show_price && !isset($restricted_country_mode))}
                             <div class="service-product-price">
                                 {block name='service_product_price'}
-                                    {if !$priceDisplay}{convertPrice price=$service_product.price_tax_incl}{else}{convertPrice price=$service_product.price_tax_exc}{/if}{if $service_product.price_calculation_method == Product::PRICE_CALCULATION_METHOD_PER_DAY}<span class="price-label">{l s='/Night'}</span>{/if}
+                                    {if !$priceDisplay}{convertPrice price=$service_product.price_tax_incl}{else}{convertPrice price=$service_product.price_tax_exc}{/if}
+                                    {if Product::getPriceCalculationApplicableDays(
+                                        $service_product.price_calculation_method,
+                                        $service_product.date_from|default:$date_from|default:'',
+                                        $service_product.date_to|default:$date_to|default:''
+                                    ) > 1}
+                                        <span class="price-label">{l s='/Day'}</span>
+                                    {/if}
                                 {/block}
                                 {if $service_product.allow_multiple_quantity && $service_product.available_for_order && $service_product.max_quantity > 0}
                                     <div class="service-max-quantity-info">

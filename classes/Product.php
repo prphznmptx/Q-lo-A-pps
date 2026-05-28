@@ -562,12 +562,20 @@ class ProductCore extends ObjectModel
     const SELLING_PREFERENCE_HOTEL_STANDALONE = 2; // Product to be sold Standalone with Hotels
     const SELLING_PREFERENCE_HOTEL_STANDALONE_AND_WITH_ROOM_TYPE = 3; // Product to be sold Standalone with Hotels and with Room types also
     const SELLING_PREFERENCE_STANDALONE = 4; // Product to be sold standalone
+    const SELLING_PREFERENCE_STANDALONE_AND_WITH_ROOM_TYPE = 5; // Product to be sold standalone and with Room types also
+    const SELLING_PREFERENCE_HOTEL_STANDALONE_AND_WITH_STANDALONE = 6; // Product to be sold standalone with Hotels and with Room types also
+    const SELLING_PREFERENCE_HOTEL_STANDALONE_AND_WITH_ROOM_TYPE_AND_WITH_STANDALONE = 7; // Product to be sold standalone with Hotels and with Room types also and standalone
 
     const PRICE_ADDITION_TYPE_WITH_ROOM = 1;
     const PRICE_ADDITION_TYPE_INDEPENDENT = 2;
 
-    const PRICE_CALCULATION_METHOD_PER_BOOKING = 1;
-    const PRICE_CALCULATION_METHOD_PER_DAY = 2;
+    const PRICE_CALCULATION_METHOD_ONLY_CHECKIN_DAY = 1;
+    const PRICE_CALCULATION_METHOD_ONLY_CHECKOUT_DAY = 2;
+    const PRICE_CALCULATION_METHOD_ONLY_DURINGSTAY_DAY = 4;
+    const PRICE_CALCULATION_METHOD_CHECKIN_DAY_AND_CHECKOUT_DAY = 3;
+    const PRICE_CALCULATION_METHOD_CHECKIN_AND_DURINGSTAY = 5;
+    const PRICE_CALCULATION_METHOD_CHECKOUT_AND_DURINGSTAY = 6;
+    const PRICE_CALCULATION_METHOD_CHECKIN_AND_CHECKOUT_AND_DURINGSTAY = 7;
 
     const STANDARD_PRODUCT_ADDRESS_PREFERENCE_CUSTOMER = 1;
     const STANDARD_PRODUCT_ADDRESS_PREFERENCE_HOTEL = 2;
@@ -1447,7 +1455,10 @@ class ProductCore extends ObjectModel
                     ('.
                         '(`element_type` = '.RoomTypeServiceProduct::WK_ELEMENT_TYPE_ROOM_TYPE.' AND `id_element` = '.(int)$this->id.')
                     )
-                    AND (p.`selling_preference_type` = '.(int)self::SELLING_PREFERENCE_WITH_ROOM_TYPE. ' || p.`selling_preference_type` = '.(int)self::SELLING_PREFERENCE_HOTEL_STANDALONE_AND_WITH_ROOM_TYPE.')'. '
+                    AND (p.`selling_preference_type` = '.(int)self::SELLING_PREFERENCE_WITH_ROOM_TYPE. ' 
+                    || p.`selling_preference_type` = '.(int)self::SELLING_PREFERENCE_HOTEL_STANDALONE_AND_WITH_ROOM_TYPE.' 
+                    || p.`selling_preference_type` = '.(int)self::SELLING_PREFERENCE_HOTEL_STANDALONE_AND_WITH_ROOM_TYPE_AND_WITH_STANDALONE.' 
+                    || p.`selling_preference_type` = '.(int)self::SELLING_PREFERENCE_STANDALONE_AND_WITH_ROOM_TYPE.')
                     AND product_shop.`id_shop` = '.(int)$context->shop->id
                 .($sub_category? ' AND product_shop.`id_category_default` = '.(int)$sub_category : '')
                 .($front ? ' AND product_shop.`show_at_front` = 1':'')
@@ -1491,7 +1502,10 @@ class ProductCore extends ObjectModel
                     ('.
                         '(`element_type` = '.RoomTypeServiceProduct::WK_ELEMENT_TYPE_ROOM_TYPE.' AND `id_element` = '.(int)$this->id.')
                     )
-                    AND (p.`selling_preference_type` = '.(int)self::SELLING_PREFERENCE_WITH_ROOM_TYPE. '|| p.`selling_preference_type` = '.(int)self::SELLING_PREFERENCE_HOTEL_STANDALONE_AND_WITH_ROOM_TYPE.')'. '
+                    AND (p.`selling_preference_type` = '.(int)self::SELLING_PREFERENCE_WITH_ROOM_TYPE. '
+                    || p.`selling_preference_type` = '.(int)self::SELLING_PREFERENCE_HOTEL_STANDALONE_AND_WITH_ROOM_TYPE.' 
+                    || p.`selling_preference_type` = '.(int)self::SELLING_PREFERENCE_HOTEL_STANDALONE_AND_WITH_ROOM_TYPE_AND_WITH_STANDALONE.' 
+                    || p.`selling_preference_type` = '.(int)self::SELLING_PREFERENCE_STANDALONE_AND_WITH_ROOM_TYPE.')'. '
                     AND product_shop.`id_shop` = '.(int)$context->shop->id
                     .($sub_category? ' AND product_shop.`id_category_default` = '.(int)$sub_category : '')
                     .($front ? ' AND product_shop.`show_at_front` = 1':'')
@@ -1541,6 +1555,8 @@ class ProductCore extends ObjectModel
                     )
                     AND p.`selling_preference_type` = '.(int)self::SELLING_PREFERENCE_WITH_ROOM_TYPE.
                     ' || p.`selling_preference_type` = '.(int)self::SELLING_PREFERENCE_HOTEL_STANDALONE_AND_WITH_ROOM_TYPE.
+                    ' || p.`selling_preference_type` = '.(int)self::SELLING_PREFERENCE_HOTEL_STANDALONE_AND_WITH_ROOM_TYPE_AND_WITH_STANDALONE.
+                    ' || p.`selling_preference_type` = '.(int)self::SELLING_PREFERENCE_STANDALONE_AND_WITH_ROOM_TYPE.
                     ' AND product_shop.`id_shop` = '.(int)$context->shop->id;
 
             $sql .= ' GROUP BY cl.`id_category`';
@@ -6865,12 +6881,90 @@ class ProductCore extends ObjectModel
             )
         );
 
-        if (Product::getProductPriceCalculation($idProduct) == Product::PRICE_CALCULATION_METHOD_PER_DAY
-            && $dateFrom && $dateTo
-        ) {
-            $price = $price * HotelHelper::getNumberOfDays($dateFrom, $dateTo);
-        }
+        $numdays = Product::getPriceCalculationApplicableDays(
+            Product::getProductPriceCalculation($idProduct),
+            $dateFrom,
+            $dateTo
+        );
+        $price = $price * $numdays;
 
         return $price * (int)$quantity;
+    }
+
+
+    public static function getPriceCalculationApplicableDays(
+        $priceCalculationMethod,
+        $dateFrom,
+        $dateTo,
+        $defaultDays = 1
+    ) {
+        if (empty($dateFrom) || empty($dateTo)) {
+            return (int) $defaultDays;
+        }
+
+        $numNights = (int) HotelHelper::getNumberOfDays($dateFrom, $dateTo);
+        if ($numNights <= 0) {
+            return (int) $defaultDays;
+        }
+
+        $checkin = 1;
+        $checkout = 1;
+        $duringStay = max($numNights - 1, 0);
+
+        switch ((int) $priceCalculationMethod) {
+            case self::PRICE_CALCULATION_METHOD_ONLY_CHECKIN_DAY:
+                return $checkin;
+
+            case self::PRICE_CALCULATION_METHOD_ONLY_CHECKOUT_DAY:
+                return $checkout;
+
+            case self::PRICE_CALCULATION_METHOD_ONLY_DURINGSTAY_DAY:
+                return $duringStay;
+
+            case self::PRICE_CALCULATION_METHOD_CHECKIN_DAY_AND_CHECKOUT_DAY:
+                return $checkin + $checkout;
+
+            case self::PRICE_CALCULATION_METHOD_CHECKIN_AND_DURINGSTAY:
+                return $checkin + $duringStay;
+
+            case self::PRICE_CALCULATION_METHOD_CHECKOUT_AND_DURINGSTAY:
+                return $checkout + $duringStay;
+
+            case self::PRICE_CALCULATION_METHOD_CHECKIN_AND_CHECKOUT_AND_DURINGSTAY:
+                return $checkin + $checkout + $duringStay;
+
+            default:
+                return $numNights;
+        }
+    }
+    
+    public static function isSellableWithRoomType($idProduct)
+    {
+        return in_array((int) self::getSellingPreferenceType($idProduct), [
+            self::SELLING_PREFERENCE_WITH_ROOM_TYPE,
+            self::SELLING_PREFERENCE_HOTEL_STANDALONE_AND_WITH_ROOM_TYPE,
+            self::SELLING_PREFERENCE_STANDALONE_AND_WITH_ROOM_TYPE,
+            self::SELLING_PREFERENCE_HOTEL_STANDALONE_AND_WITH_ROOM_TYPE_AND_WITH_STANDALONE,
+        ]);
+    }
+
+    public static function isSellableWithHotel($idProduct)
+    {
+        return in_array((int) self::getSellingPreferenceType($idProduct), [
+            self::SELLING_PREFERENCE_HOTEL_STANDALONE,
+            self::SELLING_PREFERENCE_HOTEL_STANDALONE_AND_WITH_ROOM_TYPE,
+            self::SELLING_PREFERENCE_HOTEL_STANDALONE_AND_WITH_STANDALONE,
+            self::SELLING_PREFERENCE_HOTEL_STANDALONE_AND_WITH_ROOM_TYPE_AND_WITH_STANDALONE,
+        ]);
+    }
+
+    public static function isSellableAsStandalone($idProduct)
+    {
+        return in_array((int) self::getSellingPreferenceType($idProduct), [
+            self::SELLING_PREFERENCE_STANDALONE,
+            self::SELLING_PREFERENCE_HOTEL_STANDALONE_AND_WITH_STANDALONE,
+            self::SELLING_PREFERENCE_STANDALONE_AND_WITH_ROOM_TYPE,
+            self::SELLING_PREFERENCE_HOTEL_STANDALONE_AND_WITH_ROOM_TYPE_AND_WITH_STANDALONE,
+        ]);
     }
 }

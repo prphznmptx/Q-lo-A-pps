@@ -82,7 +82,7 @@
 																</div>
 																<div class="col-xs-4">
 																	<p class="pull-right">
-																		<span class="extra_demand_option_price">{if isset($selected_adv_option) && isset($demand['adv_option'][$selected_adv_option]['price'])}{convertPrice price = $demand['adv_option'][$selected_adv_option]['price']|escape:'html':'UTF-8'}{else}{convertPrice price = $demand['price']|escape:'html':'UTF-8'}{/if}</span>{if $demand['price_calc_method'] == HotelRoomTypeGlobalDemand::WK_PRICE_CALC_METHOD_EACH_DAY}{l s='/Night'}{/if}
+																		<span class="extra_demand_option_price">{if isset($selected_adv_option) && isset($demand['adv_option'][$selected_adv_option]['price'])}{convertPrice price = $demand['adv_option'][$selected_adv_option]['price']|escape:'html':'UTF-8'}{else}{convertPrice price = $demand['price']|escape:'html':'UTF-8'}{/if}</span>{if $demand['price_calc_method'] == HotelRoomTypeGlobalDemand::WK_PRICE_CALC_METHOD_EACH_DAY}{l s='/Day'}{/if}
 																	</p>
 																</div>
 															</div>
@@ -134,7 +134,8 @@
 																		{/if}
 																	</div>
 																	<div class="col-xs-10">
-																		<p>{$product['name']|escape:'html':'UTF-8'}</p>
+																		<span>{$product['name']|escape:'html':'UTF-8'}</span>
+																		{include file='_partials/price-calculation-info.tpl' pcm=$product.price_calculation_method|default:0}
 																		{if $product.allow_multiple_quantity}
 																			<div class="qty_container">
 																				<input type="text" class="form-control qty" id="qty_{$product.id_product}" name="room_service_product_qty_{$product.id_product}" data-id-product="{$product.id_product}" data-max_quantity="{$product.max_quantity}" value="{if $serviceSelected}{$cartRoom['selected_service'][$product['id_product']]['quantity']}{else}1{/if}">
@@ -148,12 +149,19 @@
 																	</div>
 																</div>
 															</div>
-															<div class="col-xs-4">
-																{if ($product.show_price && !isset($restricted_country_mode)) || isset($groups)}
-																	<span class="pull-right">{if !$priceDisplay}{convertPrice price=$product.price_tax_incl}{else}{convertPrice price=$product.price_tax_exc}{/if}{if $product.price_calculation_method == Product::PRICE_CALCULATION_METHOD_PER_DAY}{l s='/Night'}{/if}</span>
+																<div class="col-xs-4">
+																	{if ($product.show_price && !isset($restricted_country_mode)) || isset($groups)}
+																		<span class="pull-right">
+																			{if !$priceDisplay}{convertPrice price=$product.price_tax_incl}{else}{convertPrice price=$product.price_tax_exc}{/if}
+																			{if Product::getPriceCalculationApplicableDays(
+																				$product.price_calculation_method,
+																				$cartRoom.date_from|default:'',
+																				$cartRoom.date_to|default:''
+																			) > 1}{l s='/Day'}{/if}
+																		</span>
 
-																{/if}
-															</div>
+																	{/if}
+																</div>
 														</div>
 													{/foreach}
 												{/if}

@@ -482,7 +482,8 @@ class OrderInvoiceCore extends ObjectModel
         $order_detail = array_filter($order_detail, function($v) {
             return (!$v['is_booking_product'] && !$v['product_auto_add'] && $v['selling_preference_type'] == Product::SELLING_PREFERENCE_WITH_ROOM_TYPE);
         });
-        $details = $order->getProductTaxesDetails($order_detail, false, Product::SELLING_PREFERENCE_WITH_ROOM_TYPE);
+
+        $details = $order->getProductTaxesDetails($order_detail, false,Product::SELLING_PREFERENCE_WITH_ROOM_TYPE);
 
         if ($sum_composite_taxes) {
             $grouped_details = array();
@@ -615,6 +616,7 @@ class OrderInvoiceCore extends ObjectModel
                 || $v['selling_preference_type'] == Product::SELLING_PREFERENCE_HOTEL_STANDALONE
             ));
         });
+      
 
         $details = $order->getProductTaxesDetails($order_detail, false);
 

@@ -61,7 +61,10 @@
                                                 <input id="selected_service_product_{$product['id_product']}" type="hidden" value="{if $serviceSelected}1{else}0{/if}" name="selected_service_product[{$product.id_product}]"/>
                                             </td>
                                             <td>
-                                                <p>{$product['name']|escape:'html':'UTF-8'}</p>
+                                                <div>
+                                                    {$product['name']|escape:'html':'UTF-8'}
+                                                    {include file='controllers/orders/modals/_partials/_price-calculation-info.tpl' pcm=$product['price_calculation_method']|default:0}
+                                                </div>
                                             </td>
                                             <td>
                                                 {if $product['auto_add_to_cart'] && $product['price_addition_type'] == Product::PRICE_ADDITION_TYPE_INDEPENDENT}
@@ -91,8 +94,12 @@
                                                             {$cartCurrency->sign}
                                                         </span>
                                                         <input class="service_cart_price_input" id="service_cart_price_{$selectedRoomServiceProduct['id']}_{$product['id_product']}" type="text" value="{$product.price_tax_exc}" name="service_price[{$product['id_product']|escape:'html':'UTF-8'}]"/>
-                                                        {if Product::PRICE_CALCULATION_METHOD_PER_DAY == $product['price_calculation_method']}
-                                                            <span class="input-group-addon">{l s='/ night'}</span>
+                                                        {if Product::getPriceCalculationApplicableDays(
+                                                            $product['price_calculation_method'],
+                                                            $selectedRoomServiceProduct['date_from'],
+                                                            $selectedRoomServiceProduct['date_to']
+                                                        ) > 1}
+                                                            <span class="input-group-addon">{l s='/ day'}</span>
                                                         {/if}
                                                     </div>
                                                 {/if}
@@ -130,11 +137,26 @@
                 </div>
                 <div class="row form-group">
                     <div class="col-sm-6">
-                        <label class="control-label">{l s='Price calculation method'}</label>
-                        <select class="form-control" name="new_service_price_calc_method">
-                            <option value="{Product::PRICE_CALCULATION_METHOD_PER_BOOKING}">{l s='Add price once for the booking range'}</option>
-                            <option value="{Product::PRICE_CALCULATION_METHOD_PER_DAY}">{l s='Add price for each day of booking'}</option>
-                        </select>
+                        <label class="control-label required">{l s='Price calculation method'}</label>
+                        <input type="hidden" name="new_service_price_calc_method" id="price_calculation_method" value="{$product->price_calculation_method|intval}">
+                        <div class="checkbox">
+                            <label>
+                                <input type="checkbox" id="pcm_checkin">
+                                {l s='Check-in day'}
+                            </label>
+                        </div>
+                        <div class="checkbox">
+                            <label>
+                                <input type="checkbox" id="pcm_checkout">
+                                {l s='Check-out day'}
+                            </label>
+                        </div>
+                        <div class="checkbox">
+                            <label>
+                                <input type="checkbox" id="pcm_duringstay"/>
+                                {l s='During-stay days'}
+                            </label>
+                        </div>
                     </div>
                     <div class="col-sm-6">
                         <label class="control-label">{l s='Auto added service'}</label>

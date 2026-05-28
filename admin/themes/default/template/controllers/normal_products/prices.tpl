@@ -206,19 +206,46 @@ $(document).ready(function () {
 		</div>
 		{if isset($pack) && $pack->isPack($product->id)}<p class="col-lg-9 col-lg-offset-3 help-block">{l s='The sum of prices of the products in the pack is %s%s%s' sprintf=[$currency->prefix,{toolsConvertPrice price=$pack->noPackPrice($product->id)|string_format:$priceDisplayPrecisionFormat},$currency->suffix]}</p>{/if}
 	</div> *}
-	<div class="form-group">
-		<label class="control-label col-lg-3" for="price_calculation_method">
-			<span class="label-tooltip" data-toggle="tooltip" title="{l s='Select whether price for this service will be added for each day of the booking or price will be added to the entire date range of the booking'}">
-				{l s='Price calculation method'}
-			<span>
-		</label>
-		<div class="col-lg-4">
-			<select name="price_calculation_method" id="price_calculation_method">
-				<option value="{Product::PRICE_CALCULATION_METHOD_PER_BOOKING}" {if $product->price_calculation_method == Product::PRICE_CALCULATION_METHOD_PER_BOOKING}selected="selected"{/if} >{l s='Add price once for the booking range'}</option>
-				<option value="{Product::PRICE_CALCULATION_METHOD_PER_DAY}" {if $product->price_calculation_method == Product::PRICE_CALCULATION_METHOD_PER_DAY}selected="selected"{/if} >{l s='Add price for each day of booking'}</option>
-			</select>
+		<div class="form-group">
+			<label class="control-label col-lg-3">
+				<span class="label-tooltip" data-toggle="tooltip" title="{l s='Select which booking days should be counted when calculating the service price.'}">
+					{l s='Price calculation method'}
+				</span>
+			</label>
+			<div class="col-lg-9">
+				<input type="hidden" name="price_calculation_method" id="price_calculation_method" value="{$product->price_calculation_method|intval}">
+				<div class="checkbox">
+					<label>
+						<input type="checkbox" id="pcm_checkin"
+							{if $product->price_calculation_method == Product::PRICE_CALCULATION_METHOD_ONLY_CHECKIN_DAY
+							 || $product->price_calculation_method == Product::PRICE_CALCULATION_METHOD_CHECKIN_DAY_AND_CHECKOUT_DAY
+							 || $product->price_calculation_method == Product::PRICE_CALCULATION_METHOD_CHECKIN_AND_DURINGSTAY
+							 || $product->price_calculation_method == Product::PRICE_CALCULATION_METHOD_CHECKIN_AND_CHECKOUT_AND_DURINGSTAY}checked="checked"{/if}>
+						{l s='Check-in day'}
+					</label>
+				</div>
+				<div class="checkbox">
+					<label>
+						<input type="checkbox" id="pcm_checkout"
+							{if $product->price_calculation_method == Product::PRICE_CALCULATION_METHOD_ONLY_CHECKOUT_DAY
+							 || $product->price_calculation_method == Product::PRICE_CALCULATION_METHOD_CHECKIN_DAY_AND_CHECKOUT_DAY
+							 || $product->price_calculation_method == Product::PRICE_CALCULATION_METHOD_CHECKOUT_AND_DURINGSTAY
+							 || $product->price_calculation_method == Product::PRICE_CALCULATION_METHOD_CHECKIN_AND_CHECKOUT_AND_DURINGSTAY}checked="checked"{/if}>
+						{l s='Check-out day'}
+					</label>
+				</div>
+				<div class="checkbox">
+					<label>
+						<input type="checkbox" id="pcm_duringstay"
+							{if $product->price_calculation_method == Product::PRICE_CALCULATION_METHOD_ONLY_DURINGSTAY_DAY
+							 || $product->price_calculation_method == Product::PRICE_CALCULATION_METHOD_CHECKIN_AND_DURINGSTAY
+							 || $product->price_calculation_method == Product::PRICE_CALCULATION_METHOD_CHECKOUT_AND_DURINGSTAY
+							 || $product->price_calculation_method == Product::PRICE_CALCULATION_METHOD_CHECKIN_AND_CHECKOUT_AND_DURINGSTAY}checked="checked"{/if}>
+						{l s='During-stay days'}
+					</label>
+				</div>
+			</div>
 		</div>
-	</div>
 	{* As no use in QloApps currently so commented *}
 	{* <div class="form-group">
 		<div class="col-lg-1"><span class="pull-right">{include file="controllers/products/multishop/checkbox.tpl" field="unit_price" type="unit_price"}</span></div>

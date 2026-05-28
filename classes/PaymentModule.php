@@ -977,6 +977,9 @@ abstract class PaymentModuleCore extends Module
                                 )) {
                                     $idOrderDetail = $objBookingDetail->getPsOrderDetailIdByIdProduct($idProduct, $order->id, $product['selling_preference_type']);
                                     foreach ($roomTypeServices as $roomTypeService) {
+                                        if (!$roomTypeService['id_hotel_cart_booking']) {
+                                            continue;
+                                        }
                                         $roomBookingDetail = $objBookingDetail->getRowByIdOrderIdProductInDateRange(
                                             $order->id,
                                             $roomTypeService['id_room_type'],
@@ -1037,9 +1040,9 @@ abstract class PaymentModuleCore extends Module
                             } elseif (Product::SELLING_PREFERENCE_STANDALONE == $product['selling_preference_type']) {
                                 if ($standaloneProducts = $objServiceProductCartDetail->getServiceProductsInCart(
                                     $this->context->cart->id,
-                                    [Product::SELLING_PREFERENCE_STANDALONE],
-                                    null,
-                                    null,
+                                    [],
+                                    0,
+                                    0,
                                     null,
                                     $product['id_product']
                                 )) {
