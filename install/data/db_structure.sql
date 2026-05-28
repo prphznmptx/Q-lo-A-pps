@@ -2116,6 +2116,28 @@ CREATE TABLE `PREFIX_tax_rules_group` (
 `date_upd` DATETIME NOT NULL
 ) ENGINE=ENGINE_TYPE DEFAULT CHARSET=utf8 COLLATION;
 
+CREATE TABLE `PREFIX_htl_fixed_tax` (
+  `id_fixed_tax` int(11) NOT NULL AUTO_INCREMENT,
+  `id_hotel` int(11) NOT NULL,
+  `amount` decimal(20,6) NOT NULL DEFAULT '0.000000',
+  `price_calc_type` tinyint(1) NOT NULL DEFAULT '1',
+  `occupancy_based_price` tinyint(1) NOT NULL DEFAULT '0',
+  `apply_on_child` tinyint(1) NOT NULL DEFAULT '0',
+  `apply_on_infant` tinyint(1) NOT NULL DEFAULT '0',
+  `active` tinyint(1) NOT NULL DEFAULT '1',
+  `date_add` datetime NOT NULL,
+  `date_upd` datetime NOT NULL,
+  PRIMARY KEY (`id_fixed_tax`),
+  KEY `id_hotel` (`id_hotel`)
+) ENGINE=ENGINE_TYPE DEFAULT CHARSET=utf8 COLLATION;
+
+CREATE TABLE `PREFIX_htl_fixed_tax_lang` (
+  `id_fixed_tax` int(11) NOT NULL,
+  `id_lang` int(11) NOT NULL,
+  `name` varchar(255) NOT NULL,
+  PRIMARY KEY (`id_fixed_tax`, `id_lang`)
+) ENGINE=ENGINE_TYPE DEFAULT CHARSET=utf8 COLLATION;
+
 CREATE TABLE `PREFIX_specific_price_priority` (
 	`id_specific_price_priority` INT NOT NULL AUTO_INCREMENT ,
 	`id_product` INT NOT NULL ,

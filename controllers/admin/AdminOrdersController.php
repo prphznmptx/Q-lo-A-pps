@@ -3303,6 +3303,8 @@ class AdminOrdersControllerCore extends AdminController
         if ($order_detail_data = $objBookingDetail->getOrderFormatedBookinInfoByIdOrder($order->id)) {
             $objBookingDemand = new HotelBookingDemands();
             $objHotelRoomType = new HotelRoomType();
+            $fixedTaxData = HotelFixedTax::getFixedTaxesForOrder($order->id, $this->context->language->id);
+            $fixedTaxByBookingDetail = $fixedTaxData['by_booking_detail'];
             foreach ($order_detail_data as $key => $value) {
                 $order_detail_data[$key]['total_room_price_te'] = $value['total_price_tax_excl'];
                 $order_detail_data[$key]['total_room_price_ti'] = $value['total_price_tax_incl'];
@@ -3482,6 +3484,11 @@ class AdminOrdersControllerCore extends AdminController
                 $order_detail_data[$key]['amt_with_qty_tax_excl'] = $value['total_price_tax_excl'];
                 $order_detail_data[$key]['amt_with_qty_tax_incl'] = $value['total_price_tax_incl'];
                 $order_detail_data[$key]['room_type_info'] = $objHotelRoomType->getRoomTypeInfoByIdProduct($value['id_product']);
+                $roomFixedTax = isset($fixedTaxByBookingDetail[$value['id']]) ? (float)$fixedTaxByBookingDetail[$value['id']] : 0.0;
+                if ($roomFixedTax > 0) {
+                    $order_detail_data[$key]['total_room_price_ti'] += $roomFixedTax;
+                    $total_room_tax += $roomFixedTax;
+                }
                 $order_detail_data[$key]['total_room_tax'] = $order_detail_data[$key]['total_room_price_ti'] - $order_detail_data[$key]['total_room_price_te'];
 
                 if (isset($value['refund_info'])
@@ -3602,6 +3609,11 @@ class AdminOrdersControllerCore extends AdminController
         $hotelStandaloneProducts = $objProduct->getServiceProducts(null, Product::SELLING_PREFERENCE_HOTEL_STANDALONE);
         $standaloneProducts = $objProduct->getServiceProducts(null, Product::SELLING_PREFERENCE_STANDALONE);
 
+        $cart = new Cart($order->id_cart);
+        $fixedTax = $fixedTaxData['total'];
+        $fixedTaxName = implode(', ', array_keys($fixedTaxData['breakdown']));
+        $fixedTaxBreakdown = $fixedTaxData['breakdown'];
+
         $this->tpl_view_vars = array(
             'hotelStandaloneProducts' => $hotelStandaloneProducts,
             'standaloneProducts' => $standaloneProducts,
@@ -3631,7 +3643,10 @@ class AdminOrdersControllerCore extends AdminController
             'hotel_booking' => $hotelBooking,
             /*END*/
             'order' => $order,
-            'cart' => new Cart($order->id_cart),
+            'cart' => $cart,
+            'fixed_tax' => $fixedTax,
+            'fixed_tax_name' => $fixedTaxName,
+            'fixed_tax_breakdown' => $fixedTaxBreakdown,
             'customer' => $customer,
             'allowBackdateOrder' => $allowBackdateOrder,
             'gender' => $gender,
@@ -5324,6 +5339,14 @@ class AdminOrdersControllerCore extends AdminController
                 }
 
                 if ($objBookingDetail->save()) {
+                    // snapshot fixed taxes at admin order creation
+                    HotelFixedTax::saveBookingFixedTaxes(
+                        $objBookingDetail->id,
+                        (array)$objCartBookingData,
+                        $idLang
+                    );
+                    $order->total_paid = $order->total_paid_tax_incl = Tools::ps_round($order->getOrderTotal(), _PS_PRICE_COMPUTE_PRECISION_);
+                    $order->update();
                     $objRoomTypeServiceProduct = new RoomTypeServiceProduct();
                     $objRoomTypeServiceProductPrice = new RoomTypeServiceProductPrice();
                     $objServiceProductCartDetail = new ServiceProductCartDetail();
@@ -6193,13 +6216,28 @@ class AdminOrdersControllerCore extends AdminController
             }
         }
 
-        $order->total_paid = Tools::ps_round($order->getOrderTotal(), _PS_PRICE_COMPUTE_PRECISION_);
-        $order->total_paid_tax_incl = Tools::ps_round($order->getOrderTotal(), _PS_PRICE_COMPUTE_PRECISION_);
-        $order->total_paid_tax_excl = Tools::ps_round($order->getOrderTotal(false), _PS_PRICE_COMPUTE_PRECISION_);
-        $order->save();
+        HotelFixedTax::saveBookingFixedTaxes(
+            (int)$obj_booking_detail->id,
+            array(
+                'id_hotel'   => (int)$id_hotel,
+                'date_from'  => $new_date_from,
+                'date_to'    => $new_date_to,
+                'adults'     => (int)$adults,
+                'child_ages' => ($child_ages !== false)
+                    ? (is_array($child_ages) ? json_encode($child_ages) : $child_ages)
+                    : '[]',
+            ),
+            $this->context->language->id
+        );
 
-        // Save order invoice
+        $order->total_paid = $order->total_paid_tax_incl = Tools::ps_round($order->getOrderTotal(), _PS_PRICE_COMPUTE_PRECISION_);
+        $order->total_paid_tax_excl = Tools::ps_round($order->getOrderTotal(false), _PS_PRICE_COMPUTE_PRECISION_);
+        $order->update();
+
+        // Sync invoice total from order — getOrderTotal() is the single source after snapshot refresh
         if (isset($order_invoice) && $order_invoice instanceof OrderInvoice) {
+            $order_invoice->total_paid_tax_incl = $order->total_paid_tax_incl;
+            $order_invoice->total_paid_tax_excl = $order->total_paid_tax_excl;
             $order_invoice->total_products = $order_invoice->total_paid_tax_excl;
             $order_invoice->total_products_wt = $order_invoice->total_paid_tax_incl;
             $res &= $order_invoice->update();
@@ -6577,6 +6615,9 @@ class AdminOrdersControllerCore extends AdminController
         // Reinject quantity in stock
         $order_detail->reinjectQuantity($order_detail, $order_detail->product_quantity, $delete);
 
+        // Remove fixed tax snapshot before computing totals so getOrderTotal excludes the deleted room
+        HotelFixedTax::deleteByBookingDetail((int)$idHotelBooking);
+
         // Update Order
         // values changes as values are calculated accoding to the quantity of the product by webkul
         $order->total_paid = Tools::ps_round($order->getOrderTotal(), _PS_PRICE_COMPUTE_PRECISION_);
@@ -6590,6 +6631,15 @@ class AdminOrdersControllerCore extends AdminController
         $order->total_products_wt = $order->total_products_wt > 0 ? $order->total_products_wt : 0;
 
         $res &= $order->update();
+
+        // Sync invoice total from order — getOrderTotal() is the single source after snapshot deletion
+        if (isset($order_invoice) && Validate::isLoadedObject($order_invoice)) {
+            $order_invoice->total_paid_tax_incl = $order->total_paid_tax_incl;
+            $order_invoice->total_paid_tax_excl = $order->total_paid_tax_excl;
+            $order_invoice->total_products = $order_invoice->total_paid_tax_excl;
+            $order_invoice->total_products_wt = $order_invoice->total_paid_tax_incl;
+            $res &= $order_invoice->update();
+        }
 
         // Update weight SUM
         $order_carrier = new OrderCarrier((int) $order->getIdOrderCarrier());

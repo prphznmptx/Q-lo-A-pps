@@ -176,6 +176,8 @@ class AdminAddHotelController extends ModuleAdminController
             }
 
             $smartyVars['order_restrict_date_info'] = HotelOrderRestrictDate::getDataByHotelId($idHotel);
+            $smartyVars['hotel_fixed_taxes']     = HotelFixedTax::getHotelFixedTaxesInfo($idHotel, $currentLangId, false);
+            $smartyVars['adminHotelFixedTaxLink'] = $this->context->link->getAdminLink('AdminHotelFixedTax');
             $objHotelFeatures = new HotelFeatures();
             $hotelFeatures = $this->object->getFeaturesOfHotelByHotelId($this->object->id);
             if ($features = $objHotelFeatures->HotelBranchSelectedFeaturesArray($hotelFeatures)) {
@@ -229,8 +231,8 @@ class AdminAddHotelController extends ModuleAdminController
         if ($idCountry) {
             $stateOptions = State::getStatesByIdCountry($idCountry);
         }
-
         $smartyVars['state_var'] = $stateOptions;
+        $smartyVars['currency'] = $this->context->currency;
         $smartyVars['enabledDisplayMap'] = Configuration::get('PS_API_KEY') && Configuration::get('PS_MAP_ID') && Configuration::get('WK_GOOGLE_ACTIVE_MAP');
         $smartyVars['ps_img_dir'] = _PS_IMG_.'l/';
         $smartyVars['PS_MAX_CHECKOUT_OFFSET'] = (int) Configuration::get('PS_MAX_CHECKOUT_OFFSET');

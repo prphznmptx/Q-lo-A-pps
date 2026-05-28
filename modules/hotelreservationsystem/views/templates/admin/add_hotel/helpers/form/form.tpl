@@ -98,6 +98,12 @@
 						{l s='Features' mod='hotelreservationsystem'}
 					</a>
 				</li>
+				<li>
+					<a href="#hotel-fixed-taxes" data-toggle="tab">
+						<i class="icon-money"></i>
+						{l s='Fixed Taxes' mod='hotelreservationsystem'}
+					</a>
+				</li>
 				{hook h='displayAdminAddHotelFormTab' id_hotel=$hook_arg_id_hotel}
 			</ul>
 			<div class="tab-content panel collapse in">
@@ -631,6 +637,95 @@
 
 					{hook h='displayAdminAddHotelFormFeaturesTabAfter' id_hotel=$hook_arg_id_hotel}
 				</div>
+
+				<div class="tab-pane" id="hotel-fixed-taxes">
+					{if isset($hotel_info.id) && $hotel_info.id}
+						<div style="padding: 0px 0px 10px; overflow:hidden;">
+							<a href="{$adminHotelFixedTaxLink|escape:'html':'UTF-8'}&addhtl_fixed_tax&id_hotel={$hotel_info.id|intval}"
+							   class="btn btn-info pull-right">
+								<i class="icon-plus"></i>
+								{l s='Add Fixed Tax' mod='hotelreservationsystem'}
+							</a>
+						</div>
+						{if isset($hotel_fixed_taxes) && $hotel_fixed_taxes}
+							<div class="table-responsive">
+								<table class="table table-bordered table-hover">
+									<thead>
+										<tr>
+											<th>{l s='Name' mod='hotelreservationsystem'}</th>
+											<th class="text-center">{l s='Amount' mod='hotelreservationsystem'}</th>
+											<th class="text-center">{l s='Calc. Type' mod='hotelreservationsystem'}</th>
+											<th class="text-center">{l s='Occupancy Based' mod='hotelreservationsystem'}</th>
+											<th class="text-center">{l s='Active' mod='hotelreservationsystem'}</th>
+											<th class="text-right">{l s='Actions' mod='hotelreservationsystem'}</th>
+										</tr>
+									</thead>
+									<tbody>
+										{foreach from=$hotel_fixed_taxes item=tax}
+										<tr>
+											<td>{$tax.name|escape:'html':'UTF-8'}</td>
+											<td class="text-center">{displayPrice price=$tax.amount currency=$defaultCurrency}</td>
+											<td class="text-center">
+												{if $tax.price_calc_type == 1}
+													<span class="badge badge-info">{l s='Per Stay' mod='hotelreservationsystem'}</span>
+												{else}
+													<span class="badge badge-success">{l s='Per Night' mod='hotelreservationsystem'}</span>
+												{/if}
+											</td>
+											<td class="text-center">
+												{if $tax.occupancy_based_price}
+													<span class="badge badge-success">{l s='Yes' mod='hotelreservationsystem'}</span>
+												{else}
+													<span class="badge badge-default">{l s='No' mod='hotelreservationsystem'}</span>
+												{/if}
+											</td>
+											<td class="text-center">
+												{if $tax.active}
+													<i class="icon-check text-success"></i>
+												{else}
+													<i class="icon-remove text-danger"></i>
+												{/if}
+											</td>
+											<td class="text-right">
+												<div class="btn-group-action">
+													<div class="btn-group pull-right">
+														<a href="{$adminHotelFixedTaxLink|escape:'html':'UTF-8'}&id_fixed_tax={$tax.id_fixed_tax|intval}&updatehtl_fixed_tax"
+														   class="btn btn-default" title="{l s='Edit' mod='hotelreservationsystem'}">
+															<i class="icon-pencil"></i> {l s='Edit' mod='hotelreservationsystem'}
+														</a>
+														<button class="btn btn-default dropdown-toggle" data-toggle="dropdown">
+															<i class="icon-caret-down"></i>
+														</button>
+														<ul class="dropdown-menu">
+															<li>
+																<a href="{$adminHotelFixedTaxLink|escape:'html':'UTF-8'}&id_fixed_tax={$tax.id_fixed_tax|intval}&deletehtl_fixed_tax"
+																   class="delete"
+																   onclick="if (confirm('{l s='Delete this fixed tax?' mod='hotelreservationsystem' js=1}')){ldelim}return true;{rdelim}else{ldelim}event.stopPropagation(); event.preventDefault();{rdelim}">
+																	<i class="icon-trash"></i> {l s='Delete' mod='hotelreservationsystem'}
+																</a>
+															</li>
+														</ul>
+													</div>
+												</div>
+											</td>
+										</tr>
+										{/foreach}
+									</tbody>
+								</table>
+							</div>
+						{else}
+							<div class="alert alert-warning" style="margin:0;">
+								{l s='No fixed taxes have been created for this hotel yet.' mod='hotelreservationsystem'}
+							</div>
+						{/if}
+					{else}
+						<div class="alert alert-info" style="margin:15px;">
+							<i class="icon-info-sign"></i>
+							{l s='Please save the hotel first to manage fixed taxes.' mod='hotelreservationsystem'}
+						</div>
+					{/if}
+				</div>
+
 				{hook h='displayAdminAddHotelFormTabContent' id_hotel=$hook_arg_id_hotel}
 			</div>
 		</div>
