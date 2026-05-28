@@ -20,13 +20,7 @@
 * @license https://opensource.org/license/osl-3-0-php Open Software License version 3.0
 *}
 
-
-<div class="alert alert-info" id="wk-slider-info"{if $config.WK_HEADER_MEDIA_TYPE != HotelHeaderMedia::MEDIA_TYPE_IMAGE} style="display:none"{/if}>
-	<i class="icon-info-circle"></i>&nbsp;
-	{l s='Slider navigation and auto-slide controls take effect only when 2 or more images are active. With a single active image these settings have no visible impact on the front end.' mod='hotelreservationsystem'}
-</div>
-
-<form id="wk-header-media-form" class="form-horizontal"
+<form id="qlo-header-media-form" class="form-horizontal"
 	  action="{$current|escape:'htmlall':'UTF-8'}&token={$token|escape:'htmlall':'UTF-8'}"
 	  method="post" enctype="multipart/form-data">
 	<input type="hidden" name="submitHeaderMedia" value="1">
@@ -39,10 +33,10 @@
 
 			<div class="form-group">
 				<label class="control-label col-lg-3">
-					{l s='Select Type' mod='hotelreservationsystem'}
+					{l s='Header Media Type' mod='hotelreservationsystem'}
 				</label>
 				<div class="col-lg-9">
-					<select name="WK_HEADER_MEDIA_TYPE" id="wk-media-type" class="fixed-width-lg">
+					<select name="WK_HEADER_MEDIA_TYPE" id="qlo-media-type" class="fixed-width-lg">
 						<option value="{HotelHeaderMedia::MEDIA_TYPE_IMAGE}"{if $config.WK_HEADER_MEDIA_TYPE == HotelHeaderMedia::MEDIA_TYPE_IMAGE} selected{/if}>{l s='Images' mod='hotelreservationsystem'}</option>
 						<option value="{HotelHeaderMedia::MEDIA_TYPE_VIDEO}"{if $config.WK_HEADER_MEDIA_TYPE == HotelHeaderMedia::MEDIA_TYPE_VIDEO} selected{/if}>{l s='Video' mod='hotelreservationsystem'}</option>
 					</select>
@@ -50,7 +44,7 @@
 				</div>
 			</div>
 
-			<div id="wk-image-settings"{if $config.WK_HEADER_MEDIA_TYPE != HotelHeaderMedia::MEDIA_TYPE_IMAGE} style="display:none"{/if}>
+			<div id="qlo-image-settings"{if $config.WK_HEADER_MEDIA_TYPE != HotelHeaderMedia::MEDIA_TYPE_IMAGE} style="display:none"{/if}>
 
 				<div class="form-group">
 					<label class="control-label col-lg-3">{l s='Navigation Type' mod='hotelreservationsystem'}</label>
@@ -77,16 +71,20 @@
 					</div>
 				</div>
 
-				<div class="form-group" id="wk-slide-interval-group"{if !$config.WK_HEADER_SLIDER_AUTO_PLAY} style="display:none"{/if}>
-					<label class="control-label col-lg-3">{l s='Slide Interval (ms)' mod='hotelreservationsystem'}</label>
+				<div class="form-group" id="qlo-slide-interval-group"{if !$config.WK_HEADER_SLIDER_AUTO_PLAY} style="display:none"{/if}>
+					<label class="control-label col-lg-3">{l s='Slide Interval' mod='hotelreservationsystem'}</label>
 					<div class="col-lg-9">
-						<input type="text" name="WK_HEADER_SLIDER_INTERVAL" class="fixed-width-xxl"
-							   value="{$config.WK_HEADER_SLIDER_INTERVAL|intval}">
+						<div class="input-group fixed-width-lg">
+							<input type="text" name="WK_HEADER_SLIDER_INTERVAL"
+								   class="form-control"
+								   value="{$config.WK_HEADER_SLIDER_INTERVAL|intval}">
+							<span class="input-group-addon">ms</span>
+						</div>
 						<p class="help-block">{l s='Milliseconds between slides. Min: 500. Example: 5000 = 5 s.' mod='hotelreservationsystem'}</p>
 					</div>
 				</div>
 
-				<div class="form-group" id="wk-slide-anim-group"{if !$config.WK_HEADER_SLIDER_AUTO_PLAY} style="display:none"{/if}>
+				<div class="form-group" id="qlo-slide-anim-group"{if !$config.WK_HEADER_SLIDER_AUTO_PLAY} style="display:none"{/if}>
 					<label class="control-label col-lg-3">{l s='Slide Animation' mod='hotelreservationsystem'}</label>
 					<div class="col-lg-9">
 						<select name="WK_HEADER_SLIDER_ANIM_TYPE" class="fixed-width-lg">
@@ -101,7 +99,7 @@
 
 			</div>
 
-			<div id="wk-video-settings"{if $config.WK_HEADER_MEDIA_TYPE != HotelHeaderMedia::MEDIA_TYPE_VIDEO} style="display:none"{/if}>
+			<div id="qlo-video-settings"{if $config.WK_HEADER_MEDIA_TYPE != HotelHeaderMedia::MEDIA_TYPE_VIDEO} style="display:none"{/if}>
 
 				<div class="form-group">
 					<label class="control-label col-lg-3">{l s='Tag Line' mod='hotelreservationsystem'}</label>
@@ -119,7 +117,7 @@
 							</div>
 							<div class="col-lg-2">
 								<button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" tabindex="-1">
-									{$lang.iso_code|upper|escape:'html':'UTF-8'} <span class="caret"></span>
+									{$lang.iso_code|escape:'html':'UTF-8'} <span class="caret"></span>
 								</button>
 								<ul class="dropdown-menu">
 									{foreach from=$languages item=lang2}
@@ -135,26 +133,26 @@
 				</div>
 
 				{if $videoItem}
-				<div id="wk-current-video-wrap">
+				<div id="qlo-current-video-wrap">
 					<div class="form-group">
 						<label class="control-label col-lg-3">{l s='Current Video' mod='hotelreservationsystem'}</label>
 						<div class="col-lg-9">
-							<div class="wk-video-preview-card">
+							<div class="qlo-video-preview-card">
 								{if $videoItem.source_type == 'url' || $videoItem.name|substr:0:4 == 'http' || $videoItem.name|substr:0:2 == '//'}
-									<div class="wk-video-url-preview">
+									<div class="qlo-video-url-preview">
 										<i class="icon-link"></i>
-										<span class="wk-video-url-text">{$videoItem.name|escape:'html':'UTF-8'|truncate:100:'...'}</span>
+										<span class="qlo-video-url-text">{$videoItem.name|escape:'html':'UTF-8'|truncate:100:'...'}</span>
 									</div>
 								{else}
-									<video controls muted preload="metadata" class="wk-video-preview-player">
+									<video controls muted preload="metadata" class="qlo-video-preview-player">
 										<source src="{$imgBaseUrl|escape:'html':'UTF-8'}{$videoItem.name|escape:'html':'UTF-8'}"
 												type="{$videoMimeType|escape:'html':'UTF-8'}">
 										{l s='Your browser does not support the video tag.' mod='hotelreservationsystem'}
 									</video>
 								{/if}
 							</div>
-							<div class="wk-video-preview-actions">
-								<button type="button" class="btn btn-danger" id="wk-delete-video"
+							<div class="qlo-video-preview-actions">
+								<button type="button" class="btn btn-danger" id="qlo-delete-video"
 										data-id="{$videoItem.id_header_media|intval}"
 										data-confirm="{l s='Delete this video?' mod='hotelreservationsystem'}">
 									<i class="icon-trash"></i>&nbsp;{l s='Delete Video' mod='hotelreservationsystem'}
@@ -168,27 +166,27 @@
 				</div>
 				{/if}
 
-				<div id="wk-add-video-wrap"{if $videoItem} style="display:none"{/if}>
+				<div id="qlo-add-video-wrap"{if $videoItem} style="display:none"{/if}>
 					<div class="form-group">
 						<label class="control-label col-lg-3">{l s='Video Source' mod='hotelreservationsystem'}</label>
 						<div class="col-lg-9">
-							<select name="source_type" id="wk-source-type" class="fixed-width-lg">
+							<select name="source_type" id="qlo-source-type" class="fixed-width-lg">
 								<option value="upload">{l s='Upload video file' mod='hotelreservationsystem'}</option>
 								<option value="url">{l s='External video URL' mod='hotelreservationsystem'}</option>
 							</select>
 						</div>
 					</div>
 
-					<div class="form-group" id="wk-video-upload-field">
+					<div class="form-group" id="qlo-video-upload-field">
 						<label class="control-label col-lg-3">{l s='Video File' mod='hotelreservationsystem'}</label>
 						<div class="col-lg-9">
-							<input type="file" name="header_video_file" id="wk-video-file-input" accept=".mp4,.webm"
+							<input type="file" name="header_video_file" id="qlo-video-file-input" accept=".mp4,.webm"
 								   style="width:0;height:0;overflow:hidden;position:absolute;">
 							<button class="btn btn-default" data-style="expand-right" data-size="s"
-									type="button" id="wk-vid-file-add-btn">
+									type="button" id="qlo-vid-file-add-btn">
 								<i class="icon-folder-open"></i> {l s='Add file...' mod='hotelreservationsystem'}
 							</button>
-							<span class="wk-vid-filename help-block" style="display:none;margin-top:4px;"></span>
+							<span class="qlo-vid-filename help-block" style="display:none;margin-top:4px;"></span>
 							<p class="help-block">
 								{l s='Formats: .mp4, .webm' mod='hotelreservationsystem'}
 								&mdash; {l s='Max:' mod='hotelreservationsystem'} {$maxUpload|escape:'html':'UTF-8'}
@@ -196,10 +194,10 @@
 						</div>
 					</div>
 
-					<div class="form-group" id="wk-video-url-field" style="display:none">
+					<div class="form-group" id="qlo-video-url-field" style="display:none">
 						<label class="control-label col-lg-3">{l s='External Video URL' mod='hotelreservationsystem'}</label>
 						<div class="col-lg-9">
-							<input type="text" name="video_url" id="wk-video-url-input" class="form-control"
+							<input type="text" name="video_url" id="qlo-video-url-input" class="form-control"
 								   placeholder="https://example.com/video.mp4">
 						</div>
 					</div>
@@ -213,84 +211,100 @@
 		</div>
 	</div>
 </form>
-<div id="wk-image-panel"{if $config.WK_HEADER_MEDIA_TYPE != HotelHeaderMedia::MEDIA_TYPE_IMAGE} style="display:none"{/if}>
+
+<div id="qlo-image-panel"{if $config.WK_HEADER_MEDIA_TYPE != HotelHeaderMedia::MEDIA_TYPE_IMAGE} style="display:none"{/if}>
 	<div class="panel">
 		<div class="panel-heading">
 			<i class="icon-picture"></i>&nbsp;{l s='Header Images' mod='hotelreservationsystem'}
-			&nbsp;<span class="badge" id="wk-image-count">{$imageItems|count}</span>
+			&nbsp;<span class="badge" id="qlo-image-count">{$imageItems|count}</span>
 			<span class="panel-heading-action">
-				<a id="wk-add-image-btn" class="btn btn-primary" href="javascript:void(0);">
+			    <a id="qlo-add-image-btn" class="btn btn-primary" href="javascript:void(0);" style="margin-right:170px;">
 					<i class="icon-plus-sign"></i>&nbsp;{l s='Add Images' mod='hotelreservationsystem'}
 				</a>
+				<button type="button" class="btn btn-default" data-toggle="collapse" data-target="#qlo-bulk-tagline-form" style="margin-right:15px;">
+					<i class="icon-pencil"></i>&nbsp;{l s='Set tag line for all images' mod='hotelreservationsystem'}
+				</button>
 			</span>
 		</div>
 
-		<div id="wk-bulk-tagline-panel" style="padding:8px 20px;">
-			<button type="button" class="btn btn-default" data-toggle="collapse" data-target="#wk-bulk-tagline-form">
-				<i class="icon-pencil"></i>&nbsp;{l s='Set tag line for all images' mod='hotelreservationsystem'}
-			</button>
-			<div id="wk-bulk-tagline-form" class="collapse" style="margin-top:10px;">
-				<div style="display:flex; align-items:center; gap:10px;">
-					<label class="control-label" style="white-space:nowrap; flex-shrink:0; margin-bottom:0; padding-top:0;">
-						{l s='Tag Line (All Images)' mod='hotelreservationsystem'}
-					</label>
-					<div style="flex:1; min-width:0;">
-						{foreach from=$languages item=lang}
-						{if count($languages) > 1}
-						<div class="translatable-field lang-{$lang.id_lang}"{if $lang.id_lang != $defaultLangId} style="display:none"{/if}>
-							<div class="input-group">
-						{/if}
-								<input type="text"
-									   class="form-control wk-bulk-tagline-field"
-									   data-lang="{$lang.id_lang}"
-									   placeholder="{l s='Tag line for all images...' mod='hotelreservationsystem'}" />
-						{if count($languages) > 1}
-								<div class="input-group-btn">
-									<button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" tabindex="-1">
-										{$lang.iso_code|upper|escape:'html':'UTF-8'} <span class="caret"></span>
-									</button>
-									<ul class="dropdown-menu">
-										{foreach from=$languages item=lang2}
-										<li><a href="javascript:hideOtherLanguage({$lang2.id_lang});">{$lang2.name|escape:'html':'UTF-8'}</a></li>
-										{/foreach}
-									</ul>
+		<div class="alert alert-info" id="qlo-slider-info"{if $config.WK_HEADER_MEDIA_TYPE != HotelHeaderMedia::MEDIA_TYPE_IMAGE} style="display:none"{/if}>
+	<b>
+	{l s='Slider navigation and auto-slide controls take effect only when 2 or more images are active. With a single active image these settings have no visible impact on the front end.' mod='hotelreservationsystem'}</b>
+</div>
+
+		<div id="qlo-bulk-tagline-panel" style="display:none;">
+			<div id="qlo-bulk-tagline-form" class="collapse">
+				<div class="panel-body">
+					<div class="form-horizontal">
+						<div class="form-group">
+							<label class="control-label col-lg-3">{l s='Tag Line (All Images)' mod='hotelreservationsystem'}</label>
+							<div class="col-lg-9">
+								{foreach from=$languages item=lang}
+								{if count($languages) > 1}
+								<div class="translatable-field row lang-{$lang.id_lang}"{if $lang.id_lang != $defaultLangId} style="display:none"{/if}>
+									<div class="col-lg-10">
+								{/if}
+										<input type="text"
+											   class="form-control qlo-bulk-tagline-field"
+											   data-lang="{$lang.id_lang}"
+											   placeholder="{l s='Tag line for all images...' mod='hotelreservationsystem'}" />
+								{if count($languages) > 1}
+									</div>
+									<div class="col-lg-2">
+										<button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" tabindex="-1">
+											{$lang.iso_code|escape:'html':'UTF-8'} <span class="caret"></span>
+										</button>
+										<ul class="dropdown-menu">
+											{foreach from=$languages item=lang2}
+											<li><a href="javascript:hideOtherLanguage({$lang2.id_lang});">{$lang2.name|escape:'html':'UTF-8'}</a></li>
+											{/foreach}
+										</ul>
+									</div>
 								</div>
+								{/if}
+								{/foreach}
+								<p class="help-block">{l s='This will overwrite the tag line for all images in every language.' mod='hotelreservationsystem'}</p>
 							</div>
 						</div>
-						{/if}
-						{/foreach}
 					</div>
-					<button type="button" class="btn btn-primary" id="wk-bulk-tagline-apply" style="flex-shrink:0; white-space:nowrap;">
-						{l s='Apply to All' mod='hotelreservationsystem'}
-					</button>
 				</div>
-				<p class="help-block" style="margin:6px 0 0;">{l s='This will overwrite the tag line for all images in every language.' mod='hotelreservationsystem'}</p>
+				<div class="panel-footer">
+					<div class="pull-right">
+						<a href="javascript:void(0);" id="qlo-bulk-tagline-cancel" class="btn btn-default">
+							<i class="process-icon-cancel"></i>{l s='Cancel' mod='hotelreservationsystem'}
+						</a>
+						<button type="button" class="btn btn-default" id="qlo-bulk-tagline-apply">
+							<i class="process-icon-save"></i>{l s='Apply to All' mod='hotelreservationsystem'}
+						</button>
+					</div>
+					<div class="clearfix"></div>
+				</div>
 			</div>
 		</div>
 
-		<div id="wk-img-form-panel" style="display:none; padding:15px 20px 5px;">
+		<div id="qlo-img-form-panel" style="display:none; padding:15px 20px 5px;">
 			<div class="form-horizontal">
-				<div class="form-group" id="wk-img-edit-preview-group" style="display:none">
+				<div class="form-group" id="qlo-img-edit-preview-group" style="display:none">
 					<label class="control-label col-lg-3">{l s='Editing Image' mod='hotelreservationsystem'}</label>
 					<div class="col-lg-9">
-						<img id="wk-img-edit-thumb" src="" class="img-thumbnail" alt=""
+						<img id="qlo-img-edit-thumb" src="" class="img-thumbnail" alt=""
 							 style="max-width:160px;max-height:100px;object-fit:cover;">
 					</div>
 				</div>
 
-				<div class="form-group" id="wk-img-form-file-group">
+				<div class="form-group" id="qlo-img-form-file-group">
 					<label class="control-label col-lg-3 file_upload_label">
 						{l s='Add Images' mod='hotelreservationsystem'}
 					</label>
 					<div class="col-lg-9">
-						<input type="file" id="wk-img-form-file" multiple
+						<input type="file" id="qlo-img-form-file" multiple
 							   accept="image/jpeg,image/jpg,image/png,image/webp,image/gif"
 							   style="width:0;height:0;overflow:hidden;position:absolute;">
 						<button class="btn btn-default" data-style="expand-right" data-size="s"
-								type="button" id="wk-img-file-add-btn">
+								type="button" id="qlo-img-file-add-btn">
 							<i class="icon-folder-open"></i> {l s='Add files...' mod='hotelreservationsystem'}
 						</button>
-						<ul id="wk-img-files-list" class="wk-files-list" style="display:none"></ul>
+						<ul id="qlo-img-files-list" class="qlo-files-list" style="display:none"></ul>
 						<p class="help-block">
 							{l s='Formats: .jpg, .jpeg, .png, .webp, .gif' mod='hotelreservationsystem'}
 							&mdash; {l s='Recommended: 1920×600 px' mod='hotelreservationsystem'}
@@ -299,7 +313,7 @@
 					</div>
 				</div>
 
-				<div class="form-group" id="wk-img-form-add-active-group">
+				<div class="form-group" id="qlo-img-form-add-active-group">
 					<label class="control-label col-lg-3">{l s='Enable' mod='hotelreservationsystem'}</label>
 					<div class="col-lg-6">
 						<span class="switch prestashop-switch fixed-width-lg">
@@ -310,16 +324,11 @@
 							<a class="slide-button btn"></a>
 						</span>
 					</div>
-					<div class="col-lg-3">
-						<button type="button" id="wk-img-form-upload-btn" class="btn btn-primary pull-right">
-							<i class="icon-cloud-upload"></i>&nbsp;{l s='Upload' mod='hotelreservationsystem'}
-						</button>
-					</div>
 				</div>
 
-				<div class="form-group" id="wk-img-form-edit-group" style="display:none">
+				<div class="form-group" id="qlo-img-form-edit-group" style="display:none">
 					<label class="control-label col-lg-3">{l s='Enable Image' mod='hotelreservationsystem'}</label>
-					<div class="col-lg-6">
+					<div class="col-lg-9">
 						<span class="switch prestashop-switch fixed-width-lg">
 							<input type="radio" name="wk_img_active_edit" id="wk_img_active_edit_on" value="1">
 							<label for="wk_img_active_edit_on">{l s='Yes' mod='hotelreservationsystem'}</label>
@@ -327,11 +336,6 @@
 							<label for="wk_img_active_edit_off">{l s='No' mod='hotelreservationsystem'}</label>
 							<a class="slide-button btn"></a>
 						</span>
-					</div>
-					<div class="col-lg-3">
-						<button type="button" id="wk-img-form-save-btn" class="btn btn-primary pull-right">
-							<i class="icon-save"></i>&nbsp;{l s='Save' mod='hotelreservationsystem'}
-						</button>
 					</div>
 				</div>
 
@@ -344,15 +348,15 @@
 							<div class="col-lg-10">
 						{/if}
 								<input type="text"
-									   id="wk-form-tagline-{$lang.id_lang}"
-									   class="form-control wk-form-tagline-field"
+									   id="qlo-form-tagline-{$lang.id_lang}"
+									   class="form-control qlo-form-tagline-field"
 									   data-lang="{$lang.id_lang}"
 									   placeholder="{l s='Tag line...' mod='hotelreservationsystem'}" />
 						{if count($languages) > 1}
 							</div>
 							<div class="col-lg-2">
 								<button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" tabindex="-1">
-									{$lang.iso_code|upper|escape:'html':'UTF-8'} <span class="caret"></span>
+									{$lang.iso_code|escape:'html':'UTF-8'} <span class="caret"></span>
 								</button>
 								<ul class="dropdown-menu">
 									{foreach from=$languages item=lang2}
@@ -365,14 +369,31 @@
 						{/foreach}
 						<p class="help-block">{l s='Short text overlay shown on this image. Leave empty for no overlay.' mod='hotelreservationsystem'}</p>
 					</div>
-					<div class="col-lg-3">
-						<button type="button" id="wk-img-form-cancel" class="btn btn-default pull-right">
-							<i class="icon-times"></i>&nbsp;{l s='Cancel' mod='hotelreservationsystem'}
-						</button>
-					</div>
 				</div>
+				<div class="panel-footer" id="qlo-img-add-footer">
+						<div class="pull-right">
+							<a id="qlo-img-form-cancel" class="btn btn-default" href="javascript:void(0);">
+								<i class="process-icon-cancel"></i>{l s='Cancel' mod='hotelreservationsystem'}
+							</a>
+							<button type="button" id="qlo-img-form-upload-btn" class="btn btn-default">
+								<i class="process-icon-save"></i>{l s='Upload' mod='hotelreservationsystem'}
+							</button>
+						</div>
+						<div class="clearfix"></div>
+					</div>
+				<div class="panel-footer" id="qlo-img-edit-footer" style="display:none">
+						<div class="pull-right">
+							<a id="qlo-img-edit-cancel" class="btn btn-default" href="javascript:void(0);">
+								<i class="process-icon-cancel"></i>{l s='Cancel' mod='hotelreservationsystem'}
+							</a>
+							<button type="button" id="qlo-img-form-save-btn" class="btn btn-default">
+								<i class="process-icon-save"></i>{l s='Save' mod='hotelreservationsystem'}
+							</button>
+						</div>
+						<div class="clearfix"></div>
+					</div>
 
-				<div class="form-group" id="wk-form-upload-progress" style="display:none">
+				<div class="form-group" id="qlo-form-upload-progress" style="display:none">
 					<div class="col-lg-offset-3 col-lg-9">
 						<div class="alert alert-info" style="margin:0">
 							<i class="icon-spinner icon-spin"></i>&nbsp;{l s='Uploading, please wait...' mod='hotelreservationsystem'}
@@ -380,15 +401,17 @@
 					</div>
 				</div>
 
-				<input type="hidden" id="wk-img-form-id" value="">
+				<input type="hidden" id="qlo-img-form-id" value="">
 
 			</div>
 		</div>
 
-		<form method="post" action="{$current|escape:'htmlall':'UTF-8'}&amp;token={$token|escape:'htmlall':'UTF-8'}" id="wk-bulk-form">
+		<hr>
+
+		<form method="post" action="{$current|escape:'htmlall':'UTF-8'}&amp;token={$token|escape:'htmlall':'UTF-8'}" id="qlo-bulk-form">
 
 		<div class="table-responsive">
-			<table class="table" id="wk-image-table">
+			<table class="table" id="qlo-image-table">
 				<thead>
 					<tr class="nodrag nodrop">
 						<th class="center fixed-width-xs"></th>
@@ -399,20 +422,20 @@
 						<th></th>
 					</tr>
 				</thead>
-				<tbody id="wk-image-tbody">
+				<tbody id="qlo-image-tbody">
 					{foreach from=$imageItems item=img}
-					<tr class="wk-img-row" id="wk_img_{$img.id_header_media|intval}"
+					<tr class="qlo-img-row" id="wk_img_{$img.id_header_media|intval}"
 						data-id="{$img.id_header_media|intval}"
 						data-tag-lines="{$img.tag_lines_json|escape:'htmlall':'UTF-8'}">
 						<td class="row-selector text-center">
-							<input type="checkbox" name="htl_header_mediaBox[]" class="noborder wk-img-checkbox" value="{$img.id_header_media|intval}">
+							<input type="checkbox" name="htl_header_mediaBox[]" class="noborder qlo-img-checkbox" value="{$img.id_header_media|intval}">
 						</td>
 						<td>
 							<img src="{$imgBaseUrl|escape:'html':'UTF-8'}{$img.name|escape:'html':'UTF-8'}"
-								 class="wk-img-thumb img-thumbnail" alt="">
+								 class="qlo-img-thumb img-thumbnail" alt="">
 						</td>
-						<td class="wk-img-tagline-cell">
-							{if $img.tag_line}{$img.tag_line|truncate:50:'...'|escape:'html':'UTF-8'}{else}&mdash;{/if}
+						<td class="qlo-img-tagline-cell">
+							{if $img.tag_line}{$img.tag_line|truncate:50:'...'|escape:'html':'UTF-8'}{/if}
 						</td>
 						<td class="pointer dragHandle center positionImage" id="td_wk_img_{$img.id_header_media|intval}">
 							<div class="dragGroup">
@@ -430,7 +453,7 @@
 						<td class="text-right">
 							<div class="btn-group-action">
 								<div class="btn-group pull-right">
-									<button type="button" class="btn btn-default btn wk-edit-img"
+									<button type="button" class="btn btn-default btn qlo-edit-img"
 											data-id="{$img.id_header_media|intval}">
 										<i class="icon-pencil"></i>&nbsp;{l s='Edit' mod='hotelreservationsystem'}
 									</button>
@@ -439,13 +462,22 @@
 									</button>
 									<ul class="dropdown-menu">
 										<li>
-											<a href="javascript:void(0);" class="wk-delete-img"
+											<a href="javascript:void(0);" class="qlo-delete-img"
 											   data-id="{$img.id_header_media|intval}">
-												<i class="icon-trash"></i>&nbsp;{l s='Delete this image' mod='hotelreservationsystem'}
+												<i class="icon-trash"></i>&nbsp;{l s='Delete image' mod='hotelreservationsystem'}
 											</a>
 										</li>
 									</ul>
 								</div>
+							</div>
+						</td>
+					</tr>
+					{foreachelse}
+					<tr class="list-empty-tr" id="qlo-no-images">
+						<td class="list-empty" colspan="6">
+							<div class="list-empty-msg">
+								<i class="icon-warning-sign list-empty-icon"></i>
+								{l s='No Image Found' mod='hotelreservationsystem'}
 							</div>
 						</td>
 					</tr>
@@ -454,7 +486,7 @@
 			</table>
 		</div>
 
-		<div class="row" id="wk-bulk-actions-row"{if $imageItems|count <= 1} style="display:none"{/if}>
+		<div class="row" id="qlo-bulk-actions-row"{if $imageItems|count <= 1} style="display:none"{/if}>
 			<div class="col-lg-6">
 				<div class="btn-group bulk-actions dropup">
 					<button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown">
@@ -494,10 +526,6 @@
 		</div>
 
 		</form>
-
-		<div id="wk-no-images" class="alert alert-warning"{if $imageItems} style="display:none"{/if}>
-			<i class="icon-warning-sign"></i>&nbsp;{l s='No images found. Click "Add Images" to upload.' mod='hotelreservationsystem'}
-		</div>
 
 	</div>
 </div>

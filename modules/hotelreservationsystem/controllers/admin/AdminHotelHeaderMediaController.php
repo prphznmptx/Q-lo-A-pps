@@ -135,6 +135,36 @@ class AdminHotelHeaderMediaController extends ModuleAdminController
         parent::postProcess();
     }
 
+    protected function processBulkDelete()
+    {
+        $ids           = Tools::getValue($this->table . 'Box', array());
+        $activeImages  = HotelHeaderMedia::getItems('image', 1);
+        $activeIds     = array_column($activeImages, 'id_header_media');
+        $activeToDelete = array_intersect(array_map('intval', (array)$ids), array_map('intval', $activeIds));
+
+        if (count($activeIds) - count($activeToDelete) < 1) {
+            $this->errors[] = $this->l('At least one active image must remain. Please enable another image before deleting the current active image.');
+            return;
+        }
+
+        parent::processBulkDelete();
+    }
+
+    protected function processBulkDisableSelection()
+    {
+        $ids           = Tools::getValue($this->table . 'Box', array());
+        $activeImages  = HotelHeaderMedia::getItems('image', 1);
+        $activeIds     = array_column($activeImages, 'id_header_media');
+        $activeToDisable = array_intersect(array_map('intval', (array)$ids), array_map('intval', $activeIds));
+
+        if (count($activeIds) - count($activeToDisable) < 1) {
+            $this->errors[] = $this->l('At least one active image must remain. Please enable another image before disabling the current active image.');
+            return;
+        }
+
+        parent::processBulkDisableSelection();
+    }
+
     protected function processSaveSettings()
     {
         $mediaType = (int)Tools::getValue('WK_HEADER_MEDIA_TYPE', HotelHeaderMedia::MEDIA_TYPE_IMAGE);
@@ -368,6 +398,14 @@ class AdminHotelHeaderMediaController extends ModuleAdminController
             $this->ajaxDie(json_encode($response));
         }
 
+        if ($objMedia->media_type === 'image' && $objMedia->active) {
+            $activeImages = HotelHeaderMedia::getItems('image', 1);
+            if (is_array($activeImages) && count($activeImages) <= 1) {
+                $response['errors'][] = $this->l('At least one image must remain active. Enable another image before deleting this one.');
+                $this->ajaxDie(json_encode($response));
+            }
+        }
+
         if (!$objMedia->delete()) {
             $response['errors'][] = $this->l('Unable to delete media item.');
             $this->ajaxDie(json_encode($response));
@@ -392,6 +430,14 @@ class AdminHotelHeaderMediaController extends ModuleAdminController
         if (!Validate::isLoadedObject($objMedia) || $objMedia->media_type !== 'image') {
             $response['errors'][] = $this->l('Media item not found.');
             $this->ajaxDie(json_encode($response));
+        }
+
+        if ($active === 0) {
+            $activeImages = HotelHeaderMedia::getItems('image', 1);
+            if (is_array($activeImages) && count($activeImages) <= 1) {
+                $response['errors'][] = $this->l('At least one image must remain active.');
+                $this->ajaxDie(json_encode($response));
+            }
         }
 
         $objMedia->active = $active;
